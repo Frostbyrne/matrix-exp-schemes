@@ -1,0 +1,47 @@
+name: search
+on:
+  workflow_dispatch:
+    inputs:
+      cases:
+        description: 'JSON list of "m d mode" strings'
+        required: true
+        default: '["6 35 plus","6 34 plus","6 33 plus","6 31 exact","6 32 exact","7 48 plus","7 46 plus","7 36 exact","7 40 exact","7 42 exact"]'
+      seeds:
+        description: 'JSON list of seeds'
+        required: true
+        default: '[1,2]'
+      minutes:
+        description: 'minutes per job'
+        required: true
+        default: '320'
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ${{ fromJSON(inputs.cases) }}
+        seed: ${{ fromJSON(inputs.seeds) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r requirements.txt
+      - name: search
+        run: |
+          set -- ${{ matrix.case }}
+          name="m$1d$2$3-s${{ matrix.seed }}"
+          echo "NAME=$name" >> $GITHUB_ENV
+          mkdir -p out
+          # 4 parallel workers per runner (4 vCPU)
+          for w in 0 1 2 3; do
+            OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 timeout ${{ inputs.minutes }}m python collect.py -m $1 -d $2 --mode $3 --trials 100000 --iters 4000 --seed $(( ${{ matrix.seed }} * 100 + w )) --out out/$name-w$w.json > out/$name-w$w.log 2>&1 &
+          done
+          wait || true
+          tail -n 5 out/*.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ env.NAME }}
+          path: out/
