@@ -5,7 +5,7 @@
 | 2026-12-07 | https://github.com/Frostbyrne/matrix-exp-schemes | repo: description, topics, README, CITATION.cff, LICENSE | done |
 | 2026-12-07 | https://frostbyrne.github.io/matrix-exp-schemes/ | Pages write-up (claim, evidence, limitations) | done |
 | 2026-12-07 | https://github.com/Frostbyrne/matrix-exp-schemes/releases/tag/v1.0 | tagged release v1.0 | done |
-| 2026-12-07 | https://github.com/matrixfunctions/GraphMatFun.jl/issues/91 | reference-graph report to the computational-graphs-for-matrix-functions project (Jarlebring group); follow-up comment with 6-product 35+ | filed |
+| 2026-12-07 | https://github.com/matrixfunctions/GraphMatFun.jl/issues/91 | reference-graph report to the computational-graphs-for-matrix-functions project (Jarlebring group); follow-up comments with 6-product 35+ and 7-product 44+ (with AI disclosure) | filed |
 | 2026-12-07 | https://github.com/pytorch/pytorch/issues/208398 | feature proposal: replace `compute_T18` with the sparse 24+ kernel (body: `outreach/pytorch_issue.md`) | filed; triaged by maintainers (labels: triaged, enhancement, module: linear algebra, module: performance); follow-up comment with quiet-runner same-implementation timings |
 | 2026-12-07 | https://github.com/Frostbyrne/matrix-exp-schemes/releases/tag/v1.1 | release v1.1 (sparse kernel, 4.2u median error) | done |
 | 2026-12-07 | https://doi.org/10.5281/zenodo.24943348 | Zenodo archive: concept DOI 10.5281/zenodo.24943348; v1.6.0 = 10.5281/zenodo.24944005 (minted after completing CITATION.cff and adding .zenodo.json) | done |
