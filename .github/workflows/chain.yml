@@ -1,0 +1,38 @@
+name: chain
+# checkpointed continuation search: <= 2 jobs, ~25 min each (shared Actions pool)
+on:
+  workflow_dispatch:
+    inputs:
+      m: { required: true, default: '7' }
+      d0: { required: true, default: '26' }
+      dmax: { required: true, default: '48' }
+      init: { required: false, default: '' }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 29
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        shard: [0, 1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r requirements.txt
+      - name: search
+        run: |
+          mkdir -p out
+          INIT=""
+          if [ -n "${{ inputs.init }}" ]; then INIT="--init ${{ inputs.init }}"; fi
+          for w in 0 1 2 3; do
+            OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python cont.py -m ${{ inputs.m }} --d0 ${{ inputs.d0 }} --dmax ${{ inputs.dmax }} --trials 100000 --minutes 23 --seed $(( ${{ matrix.shard }} * 1000 + w * 7 + RANDOM )) $INIT --out out/s${{ matrix.shard }}w$w.json > out/s${{ matrix.shard }}w$w.log 2>&1 &
+          done
+          wait || true
+          grep -h reached out/*.log | sort -t= -k2 -n | tail -5 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chain-${{ inputs.m }}-${{ matrix.shard }}
+          path: out/

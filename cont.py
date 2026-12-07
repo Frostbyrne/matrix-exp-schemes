@@ -22,17 +22,32 @@ ap.add_argument('--out', required=True)
 ap.add_argument('--ftol', type=float, default=1e-18)
 ap.add_argument('--func', default='exp')
 ap.add_argument('-s', type=float, default=None)
+ap.add_argument('--minutes', type=float, default=1e9)
+ap.add_argument('--init', default=None, help='resume: start every trial from the solutions in this json (perturbed after the first)')
 a = ap.parse_args()
 S = Scheme(a.m)
 rng = np.random.default_rng(a.seed)
 best_d = {}
 store = {}
 t0 = time.time()
+INIT = None
+if a.init:
+    _D = json.load(open(a.init))
+    INIT = [np.array(z['params']) for z in _D['sols']]
+    a.d0 = _D['d'] + 1
+    a.s = _D['sols'][0]['s']
 for tr in range(a.trials):
-    th = rng.normal(size=S.npar)
+    if time.time() - t0 > 60 * a.minutes:
+        break
+    if INIT is not None:
+        th = INIT[tr % len(INIT)] + (0 if tr < len(INIT) else 1e-6 * rng.normal(size=S.npar))
+    else:
+        th = rng.normal(size=S.npar)
     d = a.d0
     reached = None
     while d <= a.dmax:
+        if time.time() - t0 > 60 * a.minutes:
+            break
         s = a.s if a.s else max(1.0, a.dmax / 2.718)  # fixed scaling keeps the continuation smooth
         t, w = target(a.m, d, s, a.func)
         rows = np.arange(S.N) if a.mode == 'exact' else np.arange(d + 1)
