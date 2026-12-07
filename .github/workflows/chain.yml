@@ -27,7 +27,7 @@ jobs:
           INIT=""
           if [ -n "${{ inputs.init }}" ]; then INIT="--init ${{ inputs.init }}"; fi
           for w in 0 1 2 3; do
-            OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python cont.py -m ${{ inputs.m }} --d0 ${{ inputs.d0 }} --dmax ${{ inputs.dmax }} --trials 100000 --minutes 23 --seed $(( ${{ matrix.shard }} * 1000 + w * 7 + RANDOM )) $INIT --out out/s${{ matrix.shard }}w$w.json > out/s${{ matrix.shard }}w$w.log 2>&1 &
+            OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 timeout 20m python cont.py -m ${{ inputs.m }} --d0 ${{ inputs.d0 }} --dmax ${{ inputs.dmax }} --trials 100000 --minutes 16 --seed $(( ${{ matrix.shard }} * 1000 + w * 7 + RANDOM )) $INIT --out out/s${{ matrix.shard }}w$w.json > out/s${{ matrix.shard }}w$w.log 2>&1 &
           done
           wait || true
           grep -h reached out/*.log | sort -t= -k2 -n | tail -5 || true
