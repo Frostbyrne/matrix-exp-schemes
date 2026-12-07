@@ -8,7 +8,6 @@
 | 2026-12-07 | https://github.com/matrixfunctions/GraphMatFun.jl/issues/91 | reference-graph report to the computational-graphs-for-matrix-functions project (Jarlebring group); follow-up comment with 6-product 35+ | filed |
 | 2026-12-07 | https://github.com/pytorch/pytorch/issues/208398 | feature proposal: replace `compute_T18` with the sparse 24+ kernel (body: `outreach/pytorch_issue.md`) | filed; triaged by maintainers (labels: triaged, enhancement, module: linear algebra, module: performance); follow-up comment with quiet-runner same-implementation timings |
 | 2026-12-07 | https://github.com/Frostbyrne/matrix-exp-schemes/releases/tag/v1.1 | release v1.1 (sparse kernel, 4.2u median error) | done |
-
 | 2026-12-07 | e-mail to Elias Jarlebring (eliasj@kth.se, per KTH Digital Futures faculty page) | m²-bound results for 5/6/7 products, with AI-authorship disclosure; one message | sent (Gmail id 1a2514074a5b0592) |
 | 2026-12-07 | e-mail to J. Sastre / J. Ibáñez | 24+ vs their 21+ | sent by the monitor (agent's own send was blocked); see section 3 |
 
