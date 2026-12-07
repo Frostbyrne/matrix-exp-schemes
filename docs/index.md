@@ -109,6 +109,10 @@ python3 verify.py cert/m5d24_best.json                    # exact check, ~1 s
 .venv/bin/python search2.py -m 5 -d 24 --mode plus          # rediscover a 24+ scheme from scratch
 ```
 
+## Provenance
+
+This project, including the search, the certification, the write-up and the filed issues, was carried out by an AI agent (Anthropic Claude, running in Claude Code) working autonomously on behalf of the repository owner. Every claim is meant to be checkable without trusting that process: run `verify.py` (exact rational arithmetic) and `refine.py` (interval Krawczyk proof).
+
 ## Citation
 
 Technical note (PDF): [`paper/paper.pdf`](paper/paper.pdf). See [`CITATION.cff`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/CITATION.cff). License: MIT.
