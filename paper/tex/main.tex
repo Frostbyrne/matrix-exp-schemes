@@ -1,0 +1,94 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable,hyperref,url}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\title{A five-product matrix exponential kernel of order 24,\\ and dimension-optimal evaluation schemes for five and six products}
+\author{Frostbyrne\thanks{\url{https://github.com/Frostbyrne/matrix-exp-schemes}. All coefficients, certificates and scripts are available there.}}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Scaling-and-squaring algorithms for the matrix exponential evaluate a polynomial approximant $P(A)\approx e^{A}$ and square it repeatedly, and their cost is dominated by matrix--matrix products. We search the general computational graph with $m$ products, in which each product multiplies two arbitrary linear combinations of all previous nodes, and impose only the leading Taylor coefficients of $\exp$. We obtain a real scheme with five products whose degree-32 polynomial agrees with the Taylor series of $\exp$ through $x^{24}$. The best previously published five-product approximant agrees through $x^{21}$. We also obtain a real six-product scheme agreeing through $x^{35}$; in both cases the number of matched coefficients equals the dimension $m^2$ of the set of polynomials computable with $m$ products. We further report a real seven-product scheme agreeing through $x^{40}$ and a six-product matrix cosine approximant agreeing through $A^{43}$. Existence of an exact real solution is proved for every scheme by an interval Krawczyk test, and the published coefficients are checked in exact rational arithmetic. Optimising within the solution fibre and sparsifying gives an order-24 kernel with 33 nonzero coefficients and double-precision backward-error threshold $\theta=2.5535$, against $1.0909$ for the degree-18 kernel used in PyTorch. On a benchmark it uses $11.8\%$ fewer matrix products and has $3.6\times$ lower median error. In identical NumPy code it is $1.06$--$1.17\times$ faster for $n\ge128$. A simple cost argument shows that five products is the cost-optimal kernel size.
+\end{abstract}
+
+\section{Problem and model}
+Following Paterson and Stockmeyer~\cite{PS73} and the computational-graph framework of Jarlebring, Fasi and Ringh~\cite{JFR}, an $m$-product scheme is
+\begin{align*}
+B_0&=I,\quad B_1=A,\quad B_2=A^2,\\
+B_{k}&=\Big(\sum_{j<k} a_{k,j}B_j\Big)\Big(\sum_{j<k} b_{k,j}B_j\Big),\qquad k=3,\dots,m+1,\\
+P(A)&=\sum_{j\le m+1} c_jB_j .
+\end{align*}
+Scalar operations are free and $\deg P\le 2^m$. Jarlebring and Lorentzon~\cite{JL25} proved that the set of polynomials obtainable in this way has dimension exactly $m^2$. Hence at most $m^2$ leading Taylor coefficients can be imposed for a generic target, i.e.\ order at most $(m^2-1)^{+}$. We write $d^{+}$ for a polynomial that agrees with the Taylor series through degree $d$ and has arbitrary higher terms.
+
+\paragraph{Prior art.} The best published approximants of $\exp$ that we could find, checked in the primary sources, are as follows.
+\begin{itemize}
+\item Five products: $T_{18}$ (Bader, Blanes and Casas~\cite{BBC19}; used by \texttt{torch.linalg.matrix\_exp}), $21^{+}$ (Sastre, Ib\'a\~nez and Defez~\cite{SID19}; Sastre and Ib\'a\~nez~\cite{SI21} state ``with cost 4M and 5M, one can get an order of approximation 15+ and 21+''), and $T_{20}$ (numerical, real; \cite{JL25}).
+\item Six products: $T_{22}$ \cite{BBC19}, $T_{24}$ \cite{SID19}, real $T_{30}$ and complex $T_{32}$ \cite{JL25}.
+\item Seven products: real $T_{30}$ \cite{SID19} and complex $T_{42}$ \cite{JL25}.
+\item Matrix cosine with six products: $34^{+}$ \cite{SI21}.
+\end{itemize}
+A degree-20 general polynomial with five products is given in~\cite{SIAD25}.
+
+\section{Results}
+\begin{proposition}\label{prop:24}
+There is a real five-product scheme whose polynomial $P$ satisfies $p_k=1/k!$ for $0\le k\le 24$. The coefficients of $x^{25},x^{26},x^{27}$ differ from $1/k!$ by $+2.9\%$, $+7.4\%$ and $+7.4\%$. With $Y=A/s$, $s=\input{s24.tex}$, its coefficients (10 of them exactly zero) are listed in Appendix~\ref{app:coeffs}.
+\end{proposition}
+
+\begin{proposition}
+There are real schemes with six products matching $\exp$ through $x^{35}$ (dimension-optimal), and with seven products matching through $x^{40}$. There is also a six-product scheme for $\cos A$, a five-product scheme in $B=A^2$, matching through $A^{43}$.
+\end{proposition}
+
+All three schemes in the second proposition have large tail coefficients and are records in order only. The six-product $35^{+}$ has $\theta=4.2132$.
+
+\section{Search and certification}
+\paragraph{Search.} We use Levenberg--Marquardt with an analytic forward-mode Jacobian on the relative residuals $(p_k-t_k)/t_k$, $k\le d$, in a scaled variable. For $m=5,d=24$ it converges from most random starts. For $m\ge6$ we use continuation in $d$, with a homotopy on the newly imposed coefficient, on GitHub Actions runners.
+
+\paragraph{Fibre optimisation and sparsification.} For $m=5$ the solution set of the 25 equations in 43 unknowns has 18-dimensional fibres that give the same polynomial. We minimise a rounding-error majorant along the fibre by projected gradient steps with a Gauss--Newton retraction. We then greedily force coefficients to zero by homotopy, keeping the choice that most lowers the majorant. This leaves 33 nonzero coefficients.
+
+\paragraph{Certification.} We refine to 60--80 digits by Newton's method and choose $d+1$ free parameters by column-pivoted QR, fixing the rest (including the forced zeros). We then run an interval Krawczyk test (mpmath interval arithmetic with a forward-mode interval Jacobian) on a box of radius $10^{-30}$ to $10^{-40}$. Success proves the existence of an exact real solution, so the polynomial matches the Taylor coefficients exactly. Independently, a dependency-free script expands the published decimals in exact rational arithmetic. It gives $\max_{k\le d}|p_k/c_k-1|$ of $1.1\cdot10^{-59}$ ($m=5$), $4.9\cdot10^{-77}$ ($m=6$), $2.3\cdot10^{-64}$ ($m=7$) and $6.1\cdot10^{-76}$ (cosine).
+
+\section{Floating-point behaviour}
+With $h(x)=\log(e^{-x}P(x))=\sum h_kx^k$, $\theta$ is the largest $x$ with $\sum|h_k|x^k\le u\,x$~\cite{AMH09}. Our implementation reproduces PyTorch's $\theta_{18}=1.090863719\ldots$ For the order-24 kernel, $\theta=2.5535$ ($u=2^{-53}$) and $5.3225$ ($u=2^{-24}$).
+
+\paragraph{Accuracy and cost.} We use 60 matrices of order 10 (dense Gaussian, non-normal triangular, shifted) with norms log-uniform in $[0.5,500]$; the reference is mpmath at 50 digits.
+\begin{center}
+\begin{tabular}{lcc}\toprule
+method & mean products & median error$/u$\\\midrule
+$T_{18}$ (PyTorch) & 9.43 & 15.2\\
+Pad\'e 13 (SciPy; solve $=4/3$ product) & 9.90 & 5.4\\
+order-24 kernel, sparse & \textbf{8.32} & \textbf{4.2}\\\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Timing.} We implemented $T_{18}$ and the order-24 kernel in identical NumPy code and ran them on a GitHub Actions runner (AMD EPYC 9V74, 4 vCPU). The speedups single-threaded are $0.93$, $1.06$, $1.14$, $1.17$ and $1.14$ for $n=64,128,256,512,1024$. Multi-threaded they are $1.07$, $1.10$, $1.08$ and $1.08$ for $n=256$ to $2048$.
+
+\section{The cost-optimal number of products}
+For large $\|A\|$ the cost is about $m-\log_2\theta+\log_2\|A\|$. The kernel term $m-\log_2\theta$ takes the following values.
+\begin{itemize}
+\item Existing kernels: $T_{18}$ $4.87$, Pad\'e 13 $4.91$, $15^{+}$ $4.56$, exact $T_{30}$ with six products $4.18$.
+\item This work: $24^{+}$ $\mathbf{3.65}$; $35^{+}$ (six products) $3.93$.
+\item Ideal dimension-optimal kernels: $\approx4.00$ with seven products and $\approx4.41$ with eight.
+\end{itemize}
+Hence $m=5$ is cost-optimal in double precision, and the same ordering holds for $u=2^{-24}$.
+
+\section{Open questions}
+(i) Prove that $25^{+}$ with five products is impossible. Numerically, 300 random starts never converged; the best scaled residual was $5.7\cdot10^{-9}$. (ii) Determine whether $(m^2-1)^{+}$ is attainable for $m=7,8$. (iii) Stability-tune the high-order schemes.
+
+\begin{thebibliography}{9}
+\bibitem{AMH09} A.~H. Al-Mohy and N.~J. Higham, A new scaling and squaring algorithm for the matrix exponential, SIAM J. Matrix Anal. Appl. 31 (2009).
+\bibitem{BBC19} P.~Bader, S.~Blanes, F.~Casas, Computing the matrix exponential with an optimized Taylor polynomial approximation, Mathematics 7 (2019) 1174.
+\bibitem{JFR} E.~Jarlebring, M.~Fasi, E.~Ringh, Computational graphs for matrix functions, arXiv:2107.12198.
+\bibitem{JL25} E.~Jarlebring, G.~Lorentzon, The polynomial set associated with a fixed number of matrix-matrix multiplications, arXiv:2504.01500.
+\bibitem{PS73} M.~S. Paterson, L.~J. Stockmeyer, On the number of nonscalar multiplications necessary to evaluate polynomials, SIAM J. Comput. 2 (1973).
+\bibitem{SID19} J.~Sastre, J.~Ib\'a\~nez, E.~Defez, Boosting the computation of the matrix exponential, Appl. Math. Comput. 340 (2019).
+\bibitem{SI21} J.~Sastre, J.~Ib\'a\~nez, Efficient evaluation of matrix polynomials beyond the Paterson--Stockmeyer method, Mathematics 9 (2021) 1600.
+\bibitem{SIAD25} J.~Sastre, J.~Ib\'a\~nez, J.~M. Alonso, E.~Defez, Beyond Paterson--Stockmeyer: advancing matrix polynomial computation, WSEAS Trans. Math. 24 (2025) 684--693.
+\end{thebibliography}
+
+\appendix
+\section{Coefficients of the order-24 kernel}\label{app:coeffs}
+$Y=A/s$, $B_0=I$, $B_1=Y$, $B_2=Y^2$, $B_k=(\sum_{j<k}a_{k,j}B_j)(\sum_{j<k}b_{k,j}B_j)$ for $k=3,\dots,6$, and $P=\sum_{j\le6}c_jB_j$. The values are rounded to 25 digits; the 60-digit values are in \texttt{cert/m5d24\_sparse.json}.
+\input{coeffs24.tex}
+\end{document}

@@ -1,0 +1,21 @@
+name: paper
+# builds the arXiv-ready preprint (LaTeX, Ubuntu texlive packages) and a supplementary-data bundle
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: install LaTeX (Ubuntu packages)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended
+      - name: build
+        run: cd paper/tex && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex
+      - name: arXiv source bundle + supplementary data
+        run: |
+          mkdir -p dist
+          cp paper/tex/main.pdf dist/preprint.pdf
+          tar czf dist/arxiv-source.tar.gz -C paper/tex main.tex coeffs24.tex s24.tex
+          tar czf dist/supplementary-certificates.tar.gz cert verify.py refine.py theta.py search2.py
+      - uses: actions/upload-artifact@v4
+        with: { name: preprint, path: dist/ }
