@@ -45,6 +45,8 @@ for tr in range(a.trials):
         th = rng.normal(size=S.npar)
     d = a.d0
     reached = None
+    if INIT is not None:
+        reached = (d - 1, a.s, th.copy(), 0.0)  # resumed solution counts as reached (enables homotopy)
     while d <= a.dmax:
         if time.time() - t0 > 60 * a.minutes:
             break
