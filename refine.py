@@ -187,12 +187,12 @@ if __name__ == '__main__':
     ap.add_argument('--out', required=True)
     ap.add_argument('--func', default='exp')
     a = ap.parse_args()
-    FUNC = a.func
     mp.mp.dps = a.dps
     D = json.load(open(a.solfile))
+    FUNC = a.func if a.func != 'exp' else D.get('func', 'exp')
     m, d = D['m'], D['d']
     sols = D['sols'] if 'sols' in D else [D]
-    sol = max(sols, key=lambda z: z['theta']) if a.idx < 0 else sols[a.idx]
+    sol = max(sols, key=lambda z: z.get('theta', 0)) if a.idx < 0 else sols[a.idx]
     S = Scheme(m)
     s = mp.mpf(sol['s'])
     print(f"m={m} d={d} theta(est)={sol.get('theta')}")
@@ -215,3 +215,5 @@ if __name__ == '__main__':
                'func': FUNC, 'rel_err_vs_taylor': [mp.nstr(poly[k] / tcoef(k, mp) - 1, 6) for k in range(S.N)]},
               open(a.out, 'w'), indent=1)
     print("saved", a.out)
+    print("RESULT:", "PROVED" if ok else "NOT PROVED")
+    sys.exit(0 if ok else 1)

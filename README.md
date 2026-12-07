@@ -1,4 +1,4 @@
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24943348.svg)](https://doi.org/10.5281/zenodo.24943348)
+[![verify](https://github.com/Frostbyrne/matrix-exp-schemes/actions/workflows/verify.yml/badge.svg)](https://github.com/Frostbyrne/matrix-exp-schemes/actions/workflows/verify.yml) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24943348.svg)](https://doi.org/10.5281/zenodo.24943348)
 
 # Matrix exponential with fewer matrix products: a certified order-24 kernel from 5 products
 
@@ -15,6 +15,21 @@ Matching 25 coefficients is the most this model can reach. The set of polynomial
 | median relative error / u (60-matrix benchmark below) | 15.2 | **4.2** |
 
 For a matrix of large norm, the larger θ removes log₂(2.5535/1.0909) ≈ 1.23 squarings, so about **1.2 fewer matrix products per `expm` call** in double precision and about 0.8 fewer in single. The stability-optimized, sparsified coefficients are also *more* accurate: 3.6× lower median error than T18, and lower than SciPy's Padé-13 (5.4u), which costs more products.
+
+## Verify in 5 minutes
+
+You don't need to trust the search code or its author. From a clean clone, two independent checks cover every published scheme:
+
+```sh
+git clone https://github.com/Frostbyrne/matrix-exp-schemes && cd matrix-exp-schemes
+python3 verify.py cert/m5d24_sparse.json          # exact rational arithmetic, stdlib only, ~1 s
+python3 -m venv .v && .v/bin/pip install -r requirements-verify.txt   # pinned mpmath/numpy/scipy
+PY=.v/bin/python ./verify_all.sh                   # all 13 certificates, both checks, ~3 min
+```
+
+- **`verify.py` (exact).** It reads the published decimal coefficients as exact rationals, expands the scheme symbolically with Python's `fractions`, counts the matrix products, and prints max |p_k/c_k − 1| over the claimed Taylor coefficients. It fails unless the value is below 10⁻⁴⁰; the published values give 10⁻⁵⁴–10⁻⁷⁷.
+- **`refine.py` (proof of an exact solution).** It runs an interval Krawczyk test with mpmath interval arithmetic and a forward-mode interval Jacobian, in a box of radius 10⁻³⁰–10⁻⁴⁰ around the published coefficients. Success proves that an *exact* real coefficient vector exists there, so the polynomial matches the Taylor coefficients exactly, not merely to 60 digits. It prints `RESULT: PROVED` and exits non-zero otherwise.
+- **CI.** The [verify workflow](.github/workflows/verify.yml) runs both checks on every push (badge above).
 
 ## The scheme
 

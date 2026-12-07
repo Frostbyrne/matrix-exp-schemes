@@ -1,0 +1,4 @@
+# pinned versions for the independent checks (verify_all.sh); verify.py itself needs only the Python stdlib
+mpmath==1.3.0
+numpy==2.2.6
+scipy==1.15.3
