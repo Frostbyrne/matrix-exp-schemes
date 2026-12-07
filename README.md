@@ -63,7 +63,7 @@ A kernel with m products can match at most about m² − 1 Taylor coefficients, 
 ## Limitations
 
 - The θ comparison is the standard backward-error criterion. Real error depends on conditioning and on the rounding behaviour of the coefficients, which is why we report a measured benchmark. SciPy's Padé-13 is slightly more accurate (median 5.4u in our benchmark) but costs about 1.6 more products per call (mean 9.90 products, counting its linear solve as 4/3 of a product).
-- We have not proved that 25+ is impossible with 5 products. The dimension count makes it non-generic, but exp is a specific polynomial.
+- We have not proved that 25+ is impossible with 5 products. The dimension count makes it non-generic, but exp is a specific polynomial. Numerically, 300 random Levenberg–Marquardt starts for 25+ never converged: the best scaled residual was 5.7·10⁻⁹, against about 10⁻²⁹ for 24+, which converges from almost every start. A limit point cannot be excluded this way ([`sols/m5d25_evidence.log`](sols/m5d25_evidence.log)).
 - The benchmark uses small (10×10) matrices so that the high-precision reference is cheap; the product counts do not depend on size.
 
 ## Reproduce
