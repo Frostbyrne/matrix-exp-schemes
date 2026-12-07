@@ -55,10 +55,13 @@ def jac_mp(S, th, d, s):
     return r0, J
 
 
-def refine(S, th, d, s, steps=30):
+def refine(S, th, d, s, steps=30, zeros=()):
     th = [mp.mpf(x) for x in th]
+    for j in zeros: th[j] = mp.mpf(0)
     for it in range(steps):
         r, J = jac_mp(S, th, d, s)
+        for j in zeros:
+            for i in range(d + 1): J[i, j] = 0
         nr = mp.sqrt(sum(x * x for x in r))
         print(f"  newton {it}: |r| = {mp.nstr(nr, 5)}", flush=True)
         if nr < mp.mpf(10) ** (-(mp.mp.dps - 8)):
@@ -70,9 +73,10 @@ def refine(S, th, d, s, steps=30):
     return th, nr
 
 
-def choose_free(S, th, d, s):
+def choose_free(S, th, d, s, zeros=()):
     _, J = jac_mp(S, th, d, s)
     Jn = np.array(J.tolist(), dtype=float)
+    Jn[:, list(zeros)] = 0.0
     import scipy.linalg
     _, _, piv = scipy.linalg.qr(Jn, pivoting=True)
     free = sorted(piv[:d + 1].tolist())
@@ -174,8 +178,10 @@ if __name__ == '__main__':
     S = Scheme(m)
     s = mp.mpf(sol['s'])
     print(f"m={m} d={d} theta(est)={sol.get('theta')}")
-    th, nr = refine(S, sol['params'], d, s)
-    free, cond = choose_free(S, th, d, s)
+    zeros = D.get('zeros', [])
+    th, nr = refine(S, sol['params'], d, s, zeros=zeros)
+    free, cond = choose_free(S, th, d, s, zeros=zeros)
+    assert not set(free) & set(zeros)
     print(f"free params {free}, cond {cond:.3e}")
     # round fixed params to short decimals? keep as is (exact mpf binary values)
     ok, width = False, None
@@ -185,7 +191,7 @@ if __name__ == '__main__':
         if ok: break
     out = eval_poly(S, th, mp)
     poly = [out[k] / s ** k for k in range(S.N)]
-    json.dump({'m': m, 'd': d, 's': mp.nstr(s, a.dps), 'dps': a.dps, 'certified': ok, 'free': free,
+    json.dump({'m': m, 'd': d, 's': mp.nstr(s, a.dps), 'dps': a.dps, 'certified': ok, 'free': free, 'zeros': zeros,
                'params': [mp.nstr(x, a.dps) for x in th],
                'poly': [mp.nstr(x, 40) for x in poly],
                'rel_err_vs_taylor': [mp.nstr(poly[k] * mp.factorial(k) - 1, 6) for k in range(S.N)]},
