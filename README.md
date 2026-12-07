@@ -1,0 +1,59 @@
+# Matrix exponential with fewer matrix products: a certified order-24 kernel from 5 products
+
+**Headline result.** We give a scheme that evaluates a degree-32 matrix polynomial using **5 matrix–matrix products** and whose first 25 coefficients agree **exactly** with the Taylor series of `exp(x)`. In the usual notation it is a **"24+" approximant from 5 products**. The best previously published 5-product approximant is **21+** (Sastre, Ibáñez & Defez, *Boosting the computation of the matrix exponential*, AMC 2019, also used in arXiv:2404.12789 and arXiv:2512.20777). The schemes in production libraries are lower still: PyTorch's `torch.linalg.matrix_exp` uses T18 (Bader, Blanes & Casas 2019).
+
+Matching 25 coefficients is the most this model can reach. The set of polynomials computable with *m* products has dimension exactly *m*² (Jarlebring & Lorentzon, arXiv:2504.01500), and 25 = 5². The analogous statement holds for 3 products (T8, 9 coefficients) and 4 products (15+, 16 coefficients).
+
+| | PyTorch T18 (5 products) | **this work, 24+ (5 products)** |
+|---|---|---|
+| order of agreement with exp | 18 | **24** |
+| backward-error threshold θ, double (u = 2⁻⁵³) | 1.0909 | **2.5535** |
+| backward-error threshold θ, single (u = 2⁻²⁴) | 3.0101 | **5.3225** |
+| mean matrix products, scaling & squaring, ‖A‖₁ ∈ [0.5, 500] | 9.46 | **8.33** (−12%) |
+| median relative error / u (benchmark below) | 10.9 | **6.4** |
+
+For a matrix of large norm, the larger θ removes log₂(2.5535/1.0909) ≈ 1.23 squarings, so about **1.2 fewer matrix products per `expm` call** in double precision and about 0.8 fewer in single. The stability-optimized coefficients are also *more* accurate than T18 on our test set.
+
+## The scheme
+
+Let `Y = A/s` with `s = 8.830022075055188324…`. Then
+
+```
+B0 = I,  B1 = Y,  B2 = Y·Y                                     (product 1)
+B_{k+1} = (Σ_{j≤k} a_kj B_j) · (Σ_{j≤k} b_kj B_j),   k = 2,3,4,5   (products 2–5)
+P(A)    = Σ_{j≤6} c_j B_j
+```
+
+The 43 real coefficients (a, b, c) are in [`cert/m5d24_best.json`](cert/m5d24_best.json), with 60 significant digits (field `params`, in the order a₂,b₂,a₃,b₃,a₄,b₄,a₅,b₅,c). A NumPy implementation with scaling and squaring is [`expm_new.py`](expm_new.py). The polynomial P has degree 32. Its coefficients of x²⁵, x²⁶, x²⁷ differ from 1/k! by +2.9%, +7.4% and +7.4%; θ accounts for all of these differences.
+
+## Evidence
+
+1. **Exact-arithmetic check (independent, no dependencies).** `python3 verify.py cert/m5d24_best.json` converts the published decimals to exact rationals. It expands the scheme symbolically and confirms 5 products and max_{k≤24} |p_k·k! − 1| = 1.3·10⁻⁵⁹.
+2. **Existence of an exact solution (rigorous).** `refine.py` refines the coefficients by Newton's method to 60 digits. It then proves with an interval Krawczyk test (mpmath interval arithmetic, forward-mode interval Jacobian) that an *exact* real solution exists within 10⁻³⁰ of the published values, with the other 18 parameters fixed. The polynomial matches T24 exactly, not just to 60 digits. Four distinct 24+ solutions were certified this way.
+3. **Backward-error threshold.** `theta.py` computes θ in the Al-Mohy–Higham sense: the largest x with Σ_k |h_k| x^k ≤ u·x, where h(x) = log(e^{−x}P(x)), using 200 terms at 60 digits. The same code reproduces PyTorch's θ18 = 1.090863719… to all printed digits.
+4. **Floating-point benchmark.** `bench.py` uses 24 matrices (10×10: dense Gaussian, non-normal upper triangular, shifted) with 1-norms log-uniform in [0.5, 500]. The reference is mpmath `expm` at 50 digits. It compares the new kernel, PyTorch's T18 (coefficients copied from `aten/src/ATen/native/LinearAlgebra.cpp`) and SciPy's Padé-13 `expm`.
+
+## How the scheme was found
+
+- **Search.** [`search2.py`](search2.py) and [`collect.py`](collect.py) run Levenberg–Marquardt with an analytic Jacobian over the *general* computational graph: every product multiplies two arbitrary linear combinations of all earlier nodes. Only the first 25 Taylor coefficients are imposed ("plus" mode). From random starts, 24+ solutions appear within seconds. This model is more general than the structured families used in earlier work.
+- **Stability tuning.** The solutions form 18-dimensional fibres: many parameter sets give the *same* polynomial. [`fibre.py`](fibre.py) descends a rounding-error majorant along the fibre, using projected gradient steps followed by a Gauss–Newton retraction. This reduces the error proxy of the best solution from 156 to 18; for comparison, T18 scores 20 at the same norm.
+
+## Limitations
+
+- The θ comparison is the standard backward-error criterion. Real error depends on conditioning and on the rounding behaviour of the coefficients, which is why we report a measured benchmark. SciPy's Padé-13 is more accurate (median 2.3u) but costs more products plus a linear solve.
+- We have not proved that 25+ is impossible with 5 products. The dimension count makes it non-generic, but exp is a specific polynomial.
+- The benchmark uses small (10×10) matrices so that the high-precision reference is cheap; the product counts do not depend on size.
+
+## Reproduce
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install numpy scipy mpmath
+python3 verify.py cert/m5d24_best.json                    # exact check, ~1 s
+.venv/bin/python refine.py sols/m5d24_fibre.json --idx 0 --dps 60 --out /tmp/c.json   # re-certify (Krawczyk)
+.venv/bin/python bench.py cert/m5d24_best.json 2.5534 24 10  # accuracy and cost benchmark
+.venv/bin/python search2.py -m 5 -d 24 --mode plus          # rediscover a 24+ scheme from scratch
+```
+
+## Citation
+
+See [`CITATION.cff`](CITATION.cff). License: MIT.

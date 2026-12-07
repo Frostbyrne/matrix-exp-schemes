@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use these schemes, please cite this repository."
+title: "Matrix exponential with fewer matrix products: certified order-24 kernel from 5 products"
+authors:
+  - name: "Frostbyrne"
+repository-code: "https://github.com/Frostbyrne/matrix-exp-schemes"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-07"
+keywords: [matrix exponential, Taylor approximation, matrix polynomial evaluation, scaling and squaring, Paterson-Stockmeyer]
