@@ -20,6 +20,8 @@ ap.add_argument('--iters', type=int, default=4000)
 ap.add_argument('--mode', default='plus')
 ap.add_argument('--out', required=True)
 ap.add_argument('--ftol', type=float, default=1e-18)
+ap.add_argument('--func', default='exp')
+ap.add_argument('-s', type=float, default=None)
 a = ap.parse_args()
 S = Scheme(a.m)
 rng = np.random.default_rng(a.seed)
@@ -31,8 +33,8 @@ for tr in range(a.trials):
     d = a.d0
     reached = None
     while d <= a.dmax:
-        s = max(1.0, a.dmax / 2.718)  # fixed scaling keeps the continuation smooth
-        t, w = target(a.m, d, s)
+        s = a.s if a.s else max(1.0, a.dmax / 2.718)  # fixed scaling keeps the continuation smooth
+        t, w = target(a.m, d, s, a.func)
         rows = np.arange(S.N) if a.mode == 'exact' else np.arange(d + 1)
         # rescale parameters when s changes: scheme in y=x/s. Re-scaling x->x*s_old/s_new is
         # equivalent to scaling B1 by r; approximate by keeping params (LM fixes it).
@@ -51,8 +53,9 @@ for tr in range(a.trials):
     d, s, th1, f = reached
     out, _ = S.eval(th1, False)
     p = [mp.mpf(1) / mp.factorial(k) if k <= d else mp.mpf(out[k]) / mp.mpf(s) ** k for k in range(S.N)]
-    thv = float(theta(p)) if a.mode == 'plus' or True else None
-    w_ = np.array([s ** k / math.factorial(k) for k in range(S.N)])
+    thv = float(theta(p)) if a.func == 'exp' else float('nan')
+    from search2 import coeff
+    w_ = target(a.m, a.dmax, s, a.func)[1] * np.array([coeff(k, a.func) / abs(coeff(k, a.func)) if coeff(k, a.func) != 0 else 1 for k in range(S.N)])
     rel = out / w_ - 1
     print(f"[{time.time()-t0:.0f}s] trial {tr}: reached d={d} theta={thv:.4f} maxpar={np.max(np.abs(th1)):.2e} tail={rel[d+1:d+3]}", flush=True)
     store.setdefault(d, []).append({'theta': thv, 's': s, 'params': [float(x) for x in th1], 'f': f,

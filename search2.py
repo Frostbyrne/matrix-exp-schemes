@@ -89,13 +89,33 @@ def lm(S, th, t, w, rows, iters=3000, tol=1e-28, lam=1e-3, verbose=False):
     return th, f
 
 
+def logcoeff(k, func):
+    """(sign, log|c_k|) of the Taylor coefficient of x^k (variable seen by the scheme)."""
+    lg = math.lgamma
+    if func == 'exp':
+        return 1, -lg(k + 1)
+    if func == 'cosB':   # cos(A) = sum (-1)^k B^k/(2k)!, B = A^2
+        return (-1) ** k, -lg(2 * k + 1)
+    if func == 'coshB':  # cosh(A) = sum B^k/(2k)!
+        return 1, -lg(2 * k + 1)
+    if func == 'sincB':  # sin(A)/A = sum (-1)^k B^k/(2k+1)!
+        return (-1) ** k, -lg(2 * k + 2)
+    raise ValueError(func)
+
+
+def coeff(k, func):
+    sg, l = logcoeff(k, func)
+    return sg * math.exp(l)
+
+
 def target(m, d, s, func='exp'):
     N = 2 ** m + 1
     t = np.zeros(N); w = np.zeros(N)
     for k in range(N):
-        w[k] = s ** k / math.factorial(k)
+        sg, l = logcoeff(k, func)
+        w[k] = math.exp(l + k * math.log(s))
         if k <= d:
-            t[k] = w[k]
+            t[k] = sg * w[k]
     return t, w
 
 
@@ -110,10 +130,11 @@ def main():
     ap.add_argument('--iters', type=int, default=2000)
     ap.add_argument('--out', default=None)
     ap.add_argument('--scale', type=float, default=1.0)
+    ap.add_argument('--func', default='exp')
     a = ap.parse_args()
     s = a.s if a.s else max(1.0, a.d / 2.718)
     S = Scheme(a.m)
-    t, w = target(a.m, a.d, s)
+    t, w = target(a.m, a.d, s, a.func)
     rows = np.arange(S.N) if a.mode == 'exact' else np.arange(a.d + 1)
     rng = np.random.default_rng(a.seed)
     best = (np.inf, None)
