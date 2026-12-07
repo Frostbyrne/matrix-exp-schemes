@@ -10,7 +10,7 @@
 | 2026-12-07 | https://github.com/Frostbyrne/matrix-exp-schemes/releases/tag/v1.1 | release v1.1 (sparse kernel, 4.2u median error) | done |
 | 2026-12-07 | https://doi.org/10.5281/zenodo.24943348 | Zenodo archive: concept DOI 10.5281/zenodo.24943348; v1.6.0 = 10.5281/zenodo.24944005 (minted after completing CITATION.cff and adding .zenodo.json) | done |
 | 2026-12-07 | https://github.com/SciML/ExponentialUtilities.jl/issues/322 | φ₁–φ₃ 5-product 24+ kernels (SciML has no AI prohibition and an AGENTS.md; disclosed; informational, no PR) | filed |
-| 2026-12-07 | e-mail to Elias Jarlebring (eliasj@kth.se, per KTH Digital Futures faculty page) | m²-bound results for 5/6/7 products, with AI-authorship disclosure; one message | sent (Gmail id 1a2514074a5b0592) |
+| 2026-12-07 | e-mail to Elias Jarlebring (eliasj@kth.se, per KTH Digital Futures faculty page) | m²-bound results for 5/6/7 products, with AI-authorship disclosure; one message | sent (Gmail id 1a2514074a5b0592). **He replied** (2026-12-07), asking how far the owner understands the results. The monitor answered that the claims rest on the certificates, not on the owner's understanding, and invited an expert check. In response, a "Verify in 5 minutes" section, `verify_all.sh` and a CI verify job were added. Do not e-mail again unless he replies. |
 | 2026-12-07 | e-mail to J. Sastre / J. Ibáñez | 24+ vs their 21+ | sent by the monitor (agent's own send was blocked); see section 3 |
 
 ## Drafts that need the user (not filed by the agent)
@@ -28,7 +28,7 @@ Subject: 5-product exp Taylor approximant of order 24+ (certified), may interest
 
 ## Email outreach (monitor, user-approved 2026-12-07)
 | 2026-12-07 | jsastrem@upv.es, cc jjibanez@dsic.upv.es | 5-product exp Taylor approximant of order 24+ (certified) | sent |
-| 2026-12-07 | Jarlebring (KTH) | skipped: no confirmed public address |
+| 2026-12-07 | Jarlebring (KTH) | superseded: e-mailed at eliasj@kth.se (address confirmed on KTH Digital Futures page); he replied, see the log above |
 
 ### 3. Ready-to-send e-mail (sending was blocked by a permission check on 2026-12-07; not retried)
 To: jsastrem@upv.es (corresponding addresses from Sastre & Ibáñez, *Mathematics* 9 (2021) 1600). Cc: jjibanez@upv.es
