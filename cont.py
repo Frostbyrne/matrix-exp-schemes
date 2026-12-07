@@ -81,6 +81,11 @@ for tr in range(a.trials):
         if f > a.ftol:
             break
         reached = (d, s, th1.copy(), f)
+        # checkpoint immediately (jobs may be killed by a hard timeout)
+        if d >= max(store, default=-1):
+            _ck = {'theta': float('nan'), 's': s, 'params': [float(x) for x in th1], 'f': f, 'rel_tail': []}
+            _prev = store.get(d, [])
+            json.dump({'m': a.m, 'd': d, 'mode': a.mode, 'sols': _prev + [_ck], 'partial': True}, open(a.out, 'w'))
         th = th1
         d += 1
     if reached is None:
