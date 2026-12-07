@@ -21,3 +21,7 @@ Subject: 5-product exp Taylor approximant of order 24+ (certified), may interest
 
 > Dear Prof. ___,
 > Your work on evaluating matrix polynomials with few products (arXiv:2504.01500 / Sastre–Ibáñez–Defez 2019 / Bader–Blanes–Casas 2019) prompted a search over general 5-product graphs imposing only the leading Taylor coefficients. It found a real scheme matching exp through degree 24 (θ = 2.5535 at u = 2^-53). The best I could find in the literature is 21+. Coefficients, an exact-rational verifier and an interval Krawczyk existence proof are at https://github.com/Frostbyrne/matrix-exp-schemes. I'd be grateful to hear if this is already known or flawed.
+
+## Email outreach (monitor, user-approved 2026-12-07)
+| 2026-12-07 | jsastrem@upv.es, cc jjibanez@dsic.upv.es | 5-product exp Taylor approximant of order 24+ (certified) | sent |
+| 2026-12-07 | Jarlebring (KTH) | skipped: no confirmed public address |
