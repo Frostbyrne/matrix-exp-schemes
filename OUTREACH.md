@@ -11,7 +11,7 @@
 
 ## Drafts that need the user (not filed by the agent)
 
-### 1. arXiv preprint (needs the user's arXiv account/endorsement; category math.NA)
+### 1. arXiv preprint (needs the user's arXiv account/endorsement; category math.NA). READY: release v1.5 contains arxiv-source.tar.gz (upload as-is), preprint.pdf and supplementary-certificates.tar.gz
 Title: *A five-product matrix-exponential kernel of order 24+, and the cost-optimal number of products in scaling and squaring*.
 Content: README.md is the outline. Main claims: the 24+ kernel (certified), θ values, the fibre stability optimisation, the observation that m − log₂θ(T_{m²−1}+) is minimised at m = 5 in both double and single precision, and the benchmark.
 

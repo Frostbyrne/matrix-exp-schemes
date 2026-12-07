@@ -115,4 +115,4 @@ This project, including the search, the certification, the write-up and the file
 
 ## Citation
 
-Technical note (PDF): [`paper/paper.pdf`](paper/paper.pdf). See [`CITATION.cff`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/CITATION.cff). License: MIT.
+Preprint (LaTeX, arXiv-ready): [`paper/preprint.pdf`](paper/preprint.pdf), source in [`paper/tex/`](paper/tex/), built by CI ([`paper.yml`](.github/workflows/paper.yml)). Technical note: [`paper/paper.pdf`](paper/paper.pdf). See [`CITATION.cff`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/CITATION.cff). License: MIT.
