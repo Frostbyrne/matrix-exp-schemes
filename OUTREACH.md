@@ -25,3 +25,21 @@ Subject: 5-product exp Taylor approximant of order 24+ (certified), may interest
 ## Email outreach (monitor, user-approved 2026-12-07)
 | 2026-12-07 | jsastrem@upv.es, cc jjibanez@dsic.upv.es | 5-product exp Taylor approximant of order 24+ (certified) | sent |
 | 2026-12-07 | Jarlebring (KTH) | skipped: no confirmed public address |
+
+### 3. Ready-to-send e-mail (sending was blocked by a permission check on 2026-12-07; not retried)
+To: jsastrem@upv.es (corresponding addresses from Sastre & Ibáñez, *Mathematics* 9 (2021) 1600). Cc: jjibanez@upv.es
+Subject: A 5-product exp Taylor approximant of order 24+ (certified), extending your 21+ table
+
+> Dear Prof. Sastre, dear Prof. Ibáñez,
+>
+> Your papers on evaluating matrix polynomials beyond Paterson–Stockmeyer (in particular Mathematics 9 (2021) 1600, with its 15+/21+ approximants at cost 4M/5M) prompted a computer search over general 5-product evaluation graphs that imposes only the leading Taylor coefficients of exp.
+>
+> It found a real scheme, with 5 matrix products, whose degree-32 polynomial agrees with the Taylor series of exp through x^24, i.e. a 24+ approximant. Its backward-error threshold is theta = 2.5535 for u = 2^-53. Matching 25 coefficients equals the dimension 5^2 of the 5-product polynomial set (Jarlebring & Lorentzon, arXiv:2504.01500). The same approach gave a real 35+ with 6 products and a 6-product cosine approximant of order 43+, but those two have large tail coefficients.
+>
+> Everything is public, with 60-digit coefficients, a pure-Python exact-rational verifier, an interval Krawczyk existence proof, benchmarks and a short technical note: https://github.com/Frostbyrne/matrix-exp-schemes (technical note: https://github.com/Frostbyrne/matrix-exp-schemes/releases/tag/v1.4)
+>
+> I would be grateful to hear whether this is already known, or if you see a flaw. As far as I could find, 21+ is the best published 5-product approximant.
+>
+> With best regards, Frostbyrne (github.com/Frostbyrne)
+
+Jarlebring & Lorentzon (arXiv:2504.01500) list no e-mail in the paper; they are reached through GraphMatFun.jl#91, which is their group's project.
