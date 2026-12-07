@@ -56,9 +56,10 @@ def matmuls_torch(nrm, dt):
 
 if __name__ == '__main__':
     rng = np.random.default_rng(1)
+    sizes = [int(x) for x in sys.argv[1].split(',')] if len(sys.argv) > 1 else [16, 128]
     for dt in [torch.float64, torch.float32]:
-        for n in [16, 128]:
-            batch = 64
+        for n in sizes:
+            batch = max(4, min(64, 2 ** 22 // n ** 2))
             A = torch.tensor(rng.normal(size=(batch, n, n)), dtype=torch.float64)
             norms = torch.tensor(10 ** rng.uniform(math.log10(1.2), math.log10(200), size=batch), dtype=torch.float64)
             A = A * (norms / torch.linalg.matrix_norm(A, ord=1))[:, None, None]
