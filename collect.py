@@ -22,10 +22,14 @@ t, w = target(a.m, a.d, s)
 rows = np.arange(S.N) if a.mode == 'exact' else np.arange(a.d + 1)
 rng = np.random.default_rng(a.seed)
 sols = []
+best_f = float('inf')
 t0 = time.time()
 for tr in range(a.trials):
     th = rng.normal(size=S.npar)
     th, f = lm(S, th, t, w, rows, iters=a.iters)
+    if f < best_f:
+        best_f = f
+        print(f"[{time.time()-t0:.0f}s] trial {tr}: best f={f:.3e}", flush=True)
     if f > 1e-22:
         continue
     out, _ = S.eval(th, False)
