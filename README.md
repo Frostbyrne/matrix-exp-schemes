@@ -9,8 +9,8 @@ Matching 25 coefficients is the most this model can reach. The set of polynomial
 | order of agreement with exp | 18 | **24** |
 | backward-error threshold θ, double (u = 2⁻⁵³) | 1.0909 | **2.5535** |
 | backward-error threshold θ, single (u = 2⁻²⁴) | 3.0101 | **5.3225** |
-| mean matrix products, scaling & squaring, ‖A‖₁ ∈ [0.5, 500] | 9.46 | **8.33** (−12%) |
-| median relative error / u (benchmark below) | 10.9 | **6.4** |
+| mean matrix products, scaling & squaring, ‖A‖₁ ∈ [0.5, 500] | 9.43 | **8.32** (−11.8%) |
+| median relative error / u (60-matrix benchmark below) | 15.2 | **6.6** |
 
 For a matrix of large norm, the larger θ removes log₂(2.5535/1.0909) ≈ 1.23 squarings, so about **1.2 fewer matrix products per `expm` call** in double precision and about 0.8 fewer in single. The stability-optimized coefficients are also *more* accurate than T18 on our test set.
 
@@ -31,7 +31,7 @@ The 43 real coefficients (a, b, c) are in [`cert/m5d24_best.json`](cert/m5d24_be
 1. **Exact-arithmetic check (independent, no dependencies).** `python3 verify.py cert/m5d24_best.json` converts the published decimals to exact rationals. It expands the scheme symbolically and confirms 5 products and max_{k≤24} |p_k·k! − 1| = 1.3·10⁻⁵⁹.
 2. **Existence of an exact solution (rigorous).** `refine.py` refines the coefficients by Newton's method to 60 digits. It then proves with an interval Krawczyk test (mpmath interval arithmetic, forward-mode interval Jacobian) that an *exact* real solution exists within 10⁻³⁰ of the published values, with the other 18 parameters fixed. The polynomial matches T24 exactly, not just to 60 digits. Four distinct 24+ solutions were certified this way.
 3. **Backward-error threshold.** `theta.py` computes θ in the Al-Mohy–Higham sense: the largest x with Σ_k |h_k| x^k ≤ u·x, where h(x) = log(e^{−x}P(x)), using 200 terms at 60 digits. The same code reproduces PyTorch's θ18 = 1.090863719… to all printed digits.
-4. **Floating-point benchmark.** `bench.py` uses 24 matrices (10×10: dense Gaussian, non-normal upper triangular, shifted) with 1-norms log-uniform in [0.5, 500]. The reference is mpmath `expm` at 50 digits. It compares the new kernel, PyTorch's T18 (coefficients copied from `aten/src/ATen/native/LinearAlgebra.cpp`) and SciPy's Padé-13 `expm`.
+4. **Floating-point benchmark.** `bench.py` uses 60 matrices (10×10: dense Gaussian, non-normal upper triangular, shifted) with 1-norms log-uniform in [0.5, 500]. The reference is mpmath `expm` at 50 digits. It compares the new kernel, PyTorch's T18 (coefficients copied from `aten/src/ATen/native/LinearAlgebra.cpp`) and SciPy's Padé-13 `expm`.
 
 ## How the scheme was found
 
@@ -40,7 +40,7 @@ The 43 real coefficients (a, b, c) are in [`cert/m5d24_best.json`](cert/m5d24_be
 
 ## Limitations
 
-- The θ comparison is the standard backward-error criterion. Real error depends on conditioning and on the rounding behaviour of the coefficients, which is why we report a measured benchmark. SciPy's Padé-13 is more accurate (median 2.3u) but costs more products plus a linear solve.
+- The θ comparison is the standard backward-error criterion. Real error depends on conditioning and on the rounding behaviour of the coefficients, which is why we report a measured benchmark. SciPy's Padé-13 is slightly more accurate (median 5.4u in our benchmark) but costs about 1.6 more products per call (mean 9.90 products, counting its linear solve as 4/3 of a product).
 - We have not proved that 25+ is impossible with 5 products. The dimension count makes it non-generic, but exp is a specific polynomial.
 - The benchmark uses small (10×10) matrices so that the high-precision reference is cheap; the product counts do not depend on size.
 
@@ -50,7 +50,7 @@ The 43 real coefficients (a, b, c) are in [`cert/m5d24_best.json`](cert/m5d24_be
 python3 -m venv .venv && .venv/bin/pip install numpy scipy mpmath
 python3 verify.py cert/m5d24_best.json                    # exact check, ~1 s
 .venv/bin/python refine.py sols/m5d24_fibre.json --idx 0 --dps 60 --out /tmp/c.json   # re-certify (Krawczyk)
-.venv/bin/python bench.py cert/m5d24_best.json 2.5534 24 10  # accuracy and cost benchmark
+.venv/bin/python bench.py cert/m5d24_best.json 2.5534 60 10  # accuracy and cost benchmark
 .venv/bin/python search2.py -m 5 -d 24 --mode plus          # rediscover a 24+ scheme from scratch
 ```
 
