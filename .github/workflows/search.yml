@@ -1,4 +1,5 @@
 name: search
+# dispatch-only search over (m, d, mode) cases
 on:
   workflow_dispatch:
     inputs:
