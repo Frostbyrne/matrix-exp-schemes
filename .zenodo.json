@@ -1,0 +1,9 @@
+{
+  "title": "Matrix exponential with fewer matrix products: certified order-24 kernel from 5 products and dimension-optimal schemes",
+  "upload_type": "software",
+  "creators": [{"name": "Frostbyrne"}],
+  "description": "Certified matrix-polynomial evaluation schemes for the matrix exponential: a 5-product kernel matching the Taylor series of exp through degree 24 (previous best published 21+), real 6-product 35+ and 7-product 42+ schemes, interval Krawczyk certificates, an exact-rational verifier, benchmarks and an arXiv-ready preprint. Produced by an AI agent (Anthropic Claude) on behalf of the repository owner.",
+  "license": "MIT",
+  "version": "1.6.0",
+  "keywords": ["matrix exponential", "Taylor approximation", "matrix polynomial evaluation", "scaling and squaring", "numerical linear algebra"]
+}

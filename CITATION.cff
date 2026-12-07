@@ -1,10 +1,14 @@
 cff-version: 1.2.0
 message: "If you use these schemes, please cite this repository."
-title: "Matrix exponential with fewer matrix products: certified order-24 kernel from 5 products"
+type: software
+title: "Matrix exponential with fewer matrix products: certified order-24 kernel from 5 products and dimension-optimal schemes"
 authors:
   - name: "Frostbyrne"
+    website: "https://github.com/Frostbyrne"
 repository-code: "https://github.com/Frostbyrne/matrix-exp-schemes"
+url: "https://frostbyrne.github.io/matrix-exp-schemes/"
+abstract: "Certified matrix-polynomial evaluation schemes for the matrix exponential: a 5-product kernel matching the Taylor series through degree 24 (previous best 21+), and real dimension-optimal or record schemes with 6 and 7 products. Interval Krawczyk certificates and exact-rational verification included."
 license: MIT
-version: "1.0.0"
+version: "1.6.0"
 date-released: "2026-12-07"
 keywords: [matrix exponential, Taylor approximation, matrix polynomial evaluation, scaling and squaring, Paterson-Stockmeyer]
