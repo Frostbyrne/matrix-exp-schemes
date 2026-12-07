@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""Degree continuation search: for each random start, solve plus-mode for d0, then d0+1, ...,
+using the previous solution as the initial guess (with small perturbation), recording the highest
+degree reached.  Saves every solution at the highest degree reached so far.
+usage: cont.py -m 6 --d0 26 --dmax 35 --trials N --out file.json [--exact]
+"""
+import argparse, json, time, math
+import numpy as np
+import mpmath as mp
+from search2 import Scheme, lm, target
+from theta import theta
+
+ap = argparse.ArgumentParser()
+ap.add_argument('-m', type=int, required=True)
+ap.add_argument('--d0', type=int, required=True)
+ap.add_argument('--dmax', type=int, required=True)
+ap.add_argument('--trials', type=int, default=100)
+ap.add_argument('--seed', type=int, default=1)
+ap.add_argument('--iters', type=int, default=4000)
+ap.add_argument('--mode', default='plus')
+ap.add_argument('--out', required=True)
+a = ap.parse_args()
+S = Scheme(a.m)
+rng = np.random.default_rng(a.seed)
+best_d = {}
+store = {}
+t0 = time.time()
+for tr in range(a.trials):
+    th = rng.normal(size=S.npar)
+    d = a.d0
+    reached = None
+    while d <= a.dmax:
+        s = max(1.0, a.dmax / 2.718)  # fixed scaling keeps the continuation smooth
+        t, w = target(a.m, d, s)
+        rows = np.arange(S.N) if a.mode == 'exact' else np.arange(d + 1)
+        # rescale parameters when s changes: scheme in y=x/s. Re-scaling x->x*s_old/s_new is
+        # equivalent to scaling B1 by r; approximate by keeping params (LM fixes it).
+        th1, f = lm(S, th.copy(), t, w, rows, iters=a.iters)
+        if f > 1e-24:
+            # retry with perturbation
+            th1, f = lm(S, th + 1e-3 * rng.normal(size=S.npar), t, w, rows, iters=a.iters)
+        if f > 1e-24:
+            break
+        reached = (d, s, th1.copy(), f)
+        th = th1
+        d += 1
+    if reached is None:
+        print(f"[{time.time()-t0:.0f}s] trial {tr}: failed at d0", flush=True)
+        continue
+    d, s, th1, f = reached
+    out, _ = S.eval(th1, False)
+    p = [mp.mpf(1) / mp.factorial(k) if k <= d else mp.mpf(out[k]) / mp.mpf(s) ** k for k in range(S.N)]
+    thv = float(theta(p)) if a.mode == 'plus' or True else None
+    w_ = np.array([s ** k / math.factorial(k) for k in range(S.N)])
+    rel = out / w_ - 1
+    print(f"[{time.time()-t0:.0f}s] trial {tr}: reached d={d} theta={thv:.4f} maxpar={np.max(np.abs(th1)):.2e} tail={rel[d+1:d+3]}", flush=True)
+    store.setdefault(d, []).append({'theta': thv, 's': s, 'params': [float(x) for x in th1], 'f': f,
+                                    'rel_tail': [float(x) for x in rel[d + 1:]]})
+    dm = max(store)
+    json.dump({'m': a.m, 'd': dm, 'mode': a.mode, 'sols': store[dm], 'reached_hist': {str(k): len(v) for k, v in store.items()}},
+              open(a.out, 'w'))

@@ -1,29 +1,25 @@
 name: search
-# dispatch-only search over (m, d, mode) cases
+# dispatch-only degree-continuation search; capped at 3 concurrent jobs (shared account)
 on:
   workflow_dispatch:
     inputs:
       cases:
-        description: 'JSON list of "m d mode" strings'
+        description: 'JSON list of "m d0 dmax mode" strings'
         required: true
-        default: '["6 35 plus","6 34 plus","6 33 plus","6 31 exact","6 32 exact","7 48 plus","7 46 plus","7 36 exact","7 40 exact","7 42 exact"]'
-      seeds:
-        description: 'JSON list of seeds'
-        required: true
-        default: '[1,2]'
+        default: '["6 30 35 plus","7 40 48 plus","8 52 63 plus"]'
       minutes:
         description: 'minutes per job'
         required: true
-        default: '320'
+        default: '330'
 jobs:
   run:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
       fail-fast: false
+      max-parallel: 3
       matrix:
         case: ${{ fromJSON(inputs.cases) }}
-        seed: ${{ fromJSON(inputs.seeds) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,12 +28,11 @@ jobs:
       - name: search
         run: |
           set -- ${{ matrix.case }}
-          name="m$1d$2$3-s${{ matrix.seed }}"
+          name="m$1-$2-$3$4"
           echo "NAME=$name" >> $GITHUB_ENV
           mkdir -p out
-          # 4 parallel workers per runner (4 vCPU)
           for w in 0 1 2 3; do
-            OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 timeout ${{ inputs.minutes }}m python collect.py -m $1 -d $2 --mode $3 --trials 100000 --iters 4000 --seed $(( ${{ matrix.seed }} * 100 + w )) --out out/$name-w$w.json > out/$name-w$w.log 2>&1 &
+            OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 timeout ${{ inputs.minutes }}m python cont.py -m $1 --d0 $2 --dmax $3 --mode $4 --trials 100000 --seed $((RANDOM + w)) --out out/$name-w$w.json > out/$name-w$w.log 2>&1 &
           done
           wait || true
           tail -n 5 out/*.log || true
