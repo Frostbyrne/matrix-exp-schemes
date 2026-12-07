@@ -35,10 +35,22 @@ def eval_poly(S, th, ctx):
     return [sum((c[j] * B[j][i] for j in range(len(B))), zero) for i in range(N)]
 
 
+FUNC = 'exp'
+
+
+def tcoef(k, ctx):
+    """exact Taylor coefficient of x^k for FUNC, in context ctx (mp/iv)."""
+    if FUNC == 'exp':
+        return 1 / ctx.factorial(k)
+    if FUNC == 'cosB':
+        return (-1) ** k / ctx.factorial(2 * k)
+    raise ValueError(FUNC)
+
+
 def residual(S, th, d, s, ctx):
     out = eval_poly(S, th, ctx)
-    # scaled target t_k = s^k/k!, relative residual
-    return [(out[k] - s ** k / ctx.factorial(k)) / (s ** k / ctx.factorial(k)) for k in range(d + 1)]
+    # scaled target t_k = c_k s^k, relative residual
+    return [(out[k] - tcoef(k, ctx) * s ** k) / (tcoef(k, ctx) * s ** k) for k in range(d + 1)]
 
 
 def jac_mp(S, th, d, s):
@@ -159,7 +171,7 @@ def jac_interval(S, X, free, d, s_iv):
     out = eval_poly(S, th, ctx)
     J = []
     for k in range(d + 1):
-        tk = s_iv ** k / iv.factorial(k)
+        tk = tcoef(k, iv) * s_iv ** k
         J.append([gk / tk for gk in out[k].g])
     return J
 
@@ -169,7 +181,9 @@ if __name__ == '__main__':
     ap.add_argument('solfile'); ap.add_argument('--idx', type=int, default=-1)
     ap.add_argument('--dps', type=int, default=80)
     ap.add_argument('--out', required=True)
+    ap.add_argument('--func', default='exp')
     a = ap.parse_args()
+    FUNC = a.func
     mp.mp.dps = a.dps
     D = json.load(open(a.solfile))
     m, d = D['m'], D['d']
@@ -194,6 +208,6 @@ if __name__ == '__main__':
     json.dump({'m': m, 'd': d, 's': mp.nstr(s, a.dps), 'dps': a.dps, 'certified': ok, 'free': free, 'zeros': zeros,
                'params': [mp.nstr(x, a.dps) for x in th],
                'poly': [mp.nstr(x, 40) for x in poly],
-               'rel_err_vs_taylor': [mp.nstr(poly[k] * mp.factorial(k) - 1, 6) for k in range(S.N)]},
+               'func': FUNC, 'rel_err_vs_taylor': [mp.nstr(poly[k] / tcoef(k, mp) - 1, 6) for k in range(S.N)]},
               open(a.out, 'w'), indent=1)
     print("saved", a.out)

@@ -47,13 +47,17 @@ The coefficients (a, b, c) are in [`cert/m5d24_sparse.json`](https://github.com/
 | Jarlebring & Lorentzon, arXiv:2504.01500 (2025) | T20 (numerical; real) | T30 real / T32 complex |
 | Sastre, Ibáñez, Alonso & Defez, *WSEAS Trans. Math.* 24 (2025) 684–693 | "a degree-20 matrix polynomial using only 5 matrix multiplications" | — |
 | arXiv:2404.12789, arXiv:2512.20777, arXiv:2603.23143, arXiv:2607.28286 | ≤ 21+ | ≤ 24 |
-| **this work** | **24+** (real, certified) | **32+** (real, certified; order only) |
+| **this work** | **24+** (real, certified) | **32+** (real, certified; order only); cosine **43+** (certified; order only) |
 
 If you know of an earlier 22+ or higher 5-product scheme, please open an issue and we will correct this page.
 
 ## Secondary result: 32+ from 6 products (real coefficients)
 
 [`cert/m6d32.json`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/cert/m6d32.json) is a real 6-product scheme (degree 64) whose coefficients agree with exp's Taylor series **through x³²**. This is certified the same way: an exact-rational check gives agreement to 1.2·10⁻⁷⁶, and a Krawczyk existence proof covers the exact solution. The best real 6-product result we found in the literature is the exact T30 of Jarlebring & Lorentzon (2025); their T32 needs complex coefficients. This is a record in *order* only. Its x³³ and x³⁴ coefficients are off by factors of about 10⁴, so θ = 3.09 and it is **not** useful in practice. As the next section explains, 6-product kernels cannot beat the 5-product 24+ kernel in cost.
+
+## Secondary result: matrix cosine of order 43+ from 6 products
+
+[`cert/cos_m5d21.json`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/cert/cos_m5d21.json) evaluates a polynomial in B = A² using 5 more products (6 in total). Its coefficients agree with cos(A) = Σ(−1)^k B^k/(2k)! **through B²¹, i.e. through A⁴³** (the odd terms vanish identically). This is certified: an exact-rational check gives agreement to 6·10⁻⁷⁶, and a Krawczyk existence proof covers the exact solution (`python3 verify.py cert/cos_m5d21.json`). The best previously reported cosine order with 6 products is 34+ (Sastre & Ibáñez 2021, who also cite 30 from earlier work). Like the 6-product exp result, this is a record in order only. The next coefficients are off by about 10⁵, so the scheme is not useful in practice without further stability work.
 
 ## Why five products is the sweet spot
 
