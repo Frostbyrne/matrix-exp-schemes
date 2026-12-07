@@ -8,6 +8,14 @@ authors:
 repository-code: "https://github.com/Frostbyrne/matrix-exp-schemes"
 url: "https://frostbyrne.github.io/matrix-exp-schemes/"
 abstract: "Certified matrix-polynomial evaluation schemes for the matrix exponential: a 5-product kernel matching the Taylor series through degree 24 (previous best 21+), and real dimension-optimal or record schemes with 6 and 7 products. Interval Krawczyk certificates and exact-rational verification included."
+doi: "10.5281/zenodo.24943348"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24943348"
+    description: "Concept DOI (all versions)"
+  - type: doi
+    value: "10.5281/zenodo.24944005"
+    description: "Version 1.6.0"
 license: MIT
 version: "1.6.0"
 date-released: "2026-12-07"

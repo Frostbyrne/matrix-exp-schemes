@@ -1,3 +1,5 @@
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24943348.svg)](https://doi.org/10.5281/zenodo.24943348)
+
 # Matrix exponential with fewer matrix products: a certified order-24 kernel from 5 products
 
 **Headline result.** We give a scheme that evaluates a degree-32 matrix polynomial using **5 matrix–matrix products** and whose first 25 coefficients agree **exactly** with the Taylor series of `exp(x)`. In the usual notation it is a **"24+" approximant from 5 products**. The best previously published 5-product approximant is **21+** (Sastre, Ibáñez & Defez, *Boosting the computation of the matrix exponential*, AMC 2019, also used in arXiv:2404.12789 and arXiv:2512.20777). The schemes in production libraries are lower still: PyTorch's `torch.linalg.matrix_exp` uses T18 (Bader, Blanes & Casas 2019).
