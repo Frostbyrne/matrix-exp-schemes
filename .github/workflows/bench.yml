@@ -1,5 +1,5 @@
 name: bench
-# single-job timing benchmark on a quiet runner (dispatch only)
+# single-job timing benchmark on a quiet runner (dispatch only, < 30 min)
 on: workflow_dispatch
 jobs:
   bench:
@@ -9,7 +9,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install numpy scipy mpmath && pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: python torch_bench.py 16,64,256,512 | tee torch_bench_runner.txt
+      - run: pip install numpy scipy mpmath
+      - name: fair NumPy benchmark, 1 thread
+        run: OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python fair_bench.py 64,128,256,512,1024 | tee fair_1thread.txt
+      - name: fair NumPy benchmark, all threads
+        run: python fair_bench.py 256,512,1024,2048 | tee fair_mthread.txt
+      - name: lscpu
+        run: lscpu | head -20 | tee cpu.txt
       - uses: actions/upload-artifact@v4
-        with: { name: torch-bench, path: torch_bench_runner.txt }
+        with: { name: fair-bench, path: "*.txt" }
