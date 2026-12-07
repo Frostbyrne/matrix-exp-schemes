@@ -39,6 +39,25 @@ for tr in range(a.trials):
         # rescale parameters when s changes: scheme in y=x/s. Re-scaling x->x*s_old/s_new is
         # equivalent to scaling B1 by r; approximate by keeping params (LM fixes it).
         th1, f = lm(S, th.copy(), t, w, rows, iters=a.iters)
+        if f > a.ftol and reached is not None and a.mode == 'plus':
+            # homotopy on the new coefficient: move its target from the current value to Taylor
+            out_cur, _ = S.eval(th, False)
+            start = out_cur[d]; goal = t[d]
+            thh = th.copy(); ok = True
+            nsteps = 10
+            lam = 0.0; step = 1.0 / nsteps
+            while lam < 1.0 - 1e-12:
+                lam_n = min(1.0, lam + step)
+                tt = t.copy(); tt[d] = (1 - lam_n) * start + lam_n * goal
+                cand, fc = lm(S, thh.copy(), tt, w, rows, iters=a.iters)
+                if fc < a.ftol:
+                    thh, lam = cand, lam_n; step = min(step * 1.5, 0.5)
+                else:
+                    step /= 2
+                    if step < 1e-4:
+                        ok = False; break
+            if ok:
+                th1, f = lm(S, thh, t, w, rows, iters=a.iters)
         if f > a.ftol:
             # retry with perturbation
             th1, f = lm(S, th + 1e-3 * rng.normal(size=S.npar), t, w, rows, iters=a.iters)
