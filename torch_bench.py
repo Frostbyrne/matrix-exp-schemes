@@ -11,8 +11,9 @@ import torch
 import mpmath as mp
 
 torch.set_num_threads(1)
-D = json.load(open('cert/m5d24_best.json'))
-S_ = float(D['s']); TH = [float(x) for x in D['params']]
+import os
+D = json.load(open(os.environ.get('CERT', 'cert/m5d24_best.json')))
+S_ = float(D['s']); TH_DEFAULT = [float(x) for x in D['params']]
 LAYOUT = []
 p = 0
 for k in range(2, 6):
@@ -22,16 +23,33 @@ THETA = {torch.float64: 2.5534, torch.float32: 5.3225}
 THETA18 = {torch.float64: 1.090863719290036, torch.float32: 3.010066362817634}
 
 
-def kernel24(A):
-    Y = A / S_
-    I = torch.eye(A.shape[-1], dtype=A.dtype).expand_as(A)
-    B = [I, Y, Y @ Y]
+def _comb(coefs, B, A):
+    """sum_j coefs[j] * B[j] with B[0] = identity (diagonal add), in-place fused, zeros skipped."""
+    out = None
+    for j in range(1, len(coefs)):
+        cj = coefs[j]
+        if cj == 0.0:
+            continue
+        if out is None:
+            out = B[j] * cj
+        else:
+            out.add_(B[j], alpha=cj)
+    if out is None:
+        out = torch.zeros_like(A)
+    if coefs[0] != 0.0:
+        out.diagonal(dim1=-2, dim2=-1).add_(coefs[0])
+    return out
+
+
+def kernel24(A, TH=None):
+    TH = TH if TH is not None else TH_DEFAULT
+    Y = A * (1.0 / S_)
+    B = [None, Y, Y @ Y]
     for (p, nb) in LAYOUT:
-        a = TH[p:p + nb]; b = TH[p + nb:p + 2 * nb]
-        L = sum(a[j] * B[j] for j in range(nb)); R = sum(b[j] * B[j] for j in range(nb))
+        L = _comb(TH[p:p + nb], B, A)
+        R = _comb(TH[p + nb:p + 2 * nb], B, A)
         B.append(L @ R)
-    c = TH[NPROD:]
-    return sum(c[j] * B[j] for j in range(len(B)))
+    return _comb(TH[NPROD:], B, A)
 
 
 def new_matrix_exp(A):

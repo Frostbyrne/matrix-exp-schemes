@@ -1,0 +1,6 @@
+torch.float64  n=  64 batch= 32: torch      26.8 ms  new      54.5 ms  speedup 0.492
+torch.float64  n= 256 batch=  4: torch      97.7 ms  new     133.3 ms  speedup 0.733
+torch.float64  n= 512 batch=  2: torch     299.7 ms  new     387.7 ms  speedup 0.773
+torch.float32  n=  64 batch= 32: torch      15.3 ms  new      21.0 ms  speedup 0.727
+torch.float32  n= 256 batch=  4: torch      46.6 ms  new      66.1 ms  speedup 0.705
+torch.float32  n= 512 batch=  2: torch     113.9 ms  new     231.7 ms  speedup 0.492
