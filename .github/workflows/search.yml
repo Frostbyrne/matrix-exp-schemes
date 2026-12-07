@@ -1,5 +1,5 @@
 name: search
-# dispatch-only degree-continuation search; capped at 3 concurrent jobs (shared account)
+# dispatch-only degree-continuation search; capped at 2 concurrent jobs, <30 min each (shared account)
 on:
   workflow_dispatch:
     inputs:
@@ -10,14 +10,14 @@ on:
       minutes:
         description: 'minutes per job'
         required: true
-        default: '330'
+        default: '25'
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 350
+    timeout-minutes: 30
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 2
       matrix:
         case: ${{ fromJSON(inputs.cases) }}
     steps:
