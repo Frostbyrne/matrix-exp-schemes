@@ -37,6 +37,20 @@ The coefficients (a, b, c) are in [`cert/m5d24_sparse.json`](https://github.com/
 3. **Backward-error threshold.** `theta.py` computes θ in the Al-Mohy–Higham sense: the largest x with Σ_k |h_k| x^k ≤ u·x, where h(x) = log(e^{−x}P(x)), using 200 terms at 60 digits. The same code reproduces PyTorch's θ18 = 1.090863719… to all printed digits.
 4. **Floating-point benchmark.** `bench.py` uses 60 matrices (10×10: dense Gaussian, non-normal upper triangular, shifted) with 1-norms log-uniform in [0.5, 500]. The reference is mpmath `expm` at 50 digits. It compares the new kernel, PyTorch's T18 (coefficients copied from `aten/src/ATen/native/LinearAlgebra.cpp`) and SciPy's Padé-13 `expm`.
 
+## Prior art (checked against primary sources)
+
+| source | best exp approximant with 5 products | with 6 products |
+|---|---|---|
+| Bader, Blanes & Casas 2019 (used by PyTorch) | T18 | T22 |
+| Sastre, Ibáñez & Defez 2019, "Boosting…" | 21+ | T24 |
+| Sastre & Ibáñez, *Mathematics* 9 (2021) 1600 ([open copy](https://riunet.upv.es/handle/10251/186801)) | "with cost 4M and 5M, one can get an order of approximation 15+ and 21+, respectively" | (cosine: 34+) |
+| Jarlebring & Lorentzon, arXiv:2504.01500 (2025) | T20 (numerical; real) | T30 real / T32 complex |
+| Sastre, Ibáñez, Alonso & Defez, *WSEAS Trans. Math.* 24 (2025) 684–693 | "a degree-20 matrix polynomial using only 5 matrix multiplications" | — |
+| arXiv:2404.12789, arXiv:2512.20777, arXiv:2603.23143, arXiv:2607.28286 | ≤ 21+ | ≤ 24 |
+| **this work** | **24+** (real, certified) | **32+** (real, certified; order only) |
+
+If you know of an earlier 22+ or higher 5-product scheme, please open an issue and we will correct this page.
+
 ## Secondary result: 32+ from 6 products (real coefficients)
 
 [`cert/m6d32.json`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/cert/m6d32.json) is a real 6-product scheme (degree 64) whose coefficients agree with exp's Taylor series **through x³²**. This is certified the same way: an exact-rational check gives agreement to 1.2·10⁻⁷⁶, and a Krawczyk existence proof covers the exact solution. The best real 6-product result we found in the literature is the exact T30 of Jarlebring & Lorentzon (2025); their T32 needs complex coefficients. This is a record in *order* only. Its x³³ and x³⁴ coefficients are off by factors of about 10⁴, so θ = 3.09 and it is **not** useful in practice. As the next section explains, 6-product kernels cannot beat the 5-product 24+ kernel in cost.
