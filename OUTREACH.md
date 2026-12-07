@@ -9,6 +9,7 @@
 | 2026-12-07 | https://github.com/pytorch/pytorch/issues/208398 | feature proposal: replace `compute_T18` with the sparse 24+ kernel (body: `outreach/pytorch_issue.md`) | filed; triaged by maintainers (labels: triaged, enhancement, module: linear algebra, module: performance); follow-up comment with quiet-runner same-implementation timings |
 | 2026-12-07 | https://github.com/Frostbyrne/matrix-exp-schemes/releases/tag/v1.1 | release v1.1 (sparse kernel, 4.2u median error) | done |
 | 2026-12-07 | https://doi.org/10.5281/zenodo.24943348 | Zenodo archive: concept DOI 10.5281/zenodo.24943348; v1.6.0 = 10.5281/zenodo.24944005 (minted after completing CITATION.cff and adding .zenodo.json) | done |
+| 2026-12-07 | https://github.com/SciML/ExponentialUtilities.jl/issues/322 | φ₁–φ₃ 5-product 24+ kernels (SciML has no AI prohibition and an AGENTS.md; disclosed; informational, no PR) | filed |
 | 2026-12-07 | e-mail to Elias Jarlebring (eliasj@kth.se, per KTH Digital Futures faculty page) | m²-bound results for 5/6/7 products, with AI-authorship disclosure; one message | sent (Gmail id 1a2514074a5b0592) |
 | 2026-12-07 | e-mail to J. Sastre / J. Ibáñez | 24+ vs their 21+ | sent by the monitor (agent's own send was blocked); see section 3 |
 
