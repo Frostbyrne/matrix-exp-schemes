@@ -37,6 +37,24 @@ The 43 real coefficients (a, b, c) are in [`cert/m5d24_best.json`](https://githu
 3. **Backward-error threshold.** `theta.py` computes θ in the Al-Mohy–Higham sense: the largest x with Σ_k |h_k| x^k ≤ u·x, where h(x) = log(e^{−x}P(x)), using 200 terms at 60 digits. The same code reproduces PyTorch's θ18 = 1.090863719… to all printed digits.
 4. **Floating-point benchmark.** `bench.py` uses 60 matrices (10×10: dense Gaussian, non-normal upper triangular, shifted) with 1-norms log-uniform in [0.5, 500]. The reference is mpmath `expm` at 50 digits. It compares the new kernel, PyTorch's T18 (coefficients copied from `aten/src/ATen/native/LinearAlgebra.cpp`) and SciPy's Padé-13 `expm`.
 
+## Why five products is the sweet spot
+
+For a large-norm matrix, scaling and squaring with an m-product kernel of threshold θ costs about `m − log₂θ + log₂‖A‖` products. The kernel-dependent part is `m − log₂θ`; lower is better:
+
+| kernel | products m | θ (double) | m − log₂θ |
+|---|---|---|---|
+| T12 (PyTorch, BBC) | 4 | 0.2996 | 5.74 |
+| T18 (PyTorch, BBC) | 5 | 1.0909 | 4.87 |
+| Padé 13 (SciPy, MATLAB; solve counted as 4/3) | 7.33 | 5.3719 | 4.91 |
+| 15+ (Sastre et al.) | 4 | 0.6764 | 4.56 |
+| exact T30 (6 products, Jarlebring–Lorentzon) | 6 | 3.5397 | 4.18 |
+| **24+ (this work)** | **5** | **2.5535** | **3.65** |
+| ideal T35 (if a 35+ 6-product kernel existed) | 6 | ≈ 4.73 | ≈ 3.76 |
+| ideal T48 (7 products) | 7 | ≈ 8.02 | ≈ 4.00 |
+| ideal T63 (8 products) | 8 | ≈ 12.01 | ≈ 4.41 |
+
+A kernel with m products can match at most about m² − 1 Taylor coefficients, because that set of polynomials has dimension m². Within that limit, **m = 5 minimises the cost**: even a hypothetical dimension-optimal 6-, 7- or 8-product kernel would be more expensive per unit of norm. The same ordering holds in single precision. The ideal rows use θ of the exact Taylor polynomial of that degree; this approximates what a "d+" kernel achieves.
+
 ## How the scheme was found
 
 - **Search.** [`search2.py`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/search2.py) and [`collect.py`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/collect.py) run Levenberg–Marquardt with an analytic Jacobian over the *general* computational graph: every product multiplies two arbitrary linear combinations of all earlier nodes. Only the first 25 Taylor coefficients are imposed ("plus" mode). From random starts, 24+ solutions appear within seconds. This model is more general than the structured families used in earlier work.
