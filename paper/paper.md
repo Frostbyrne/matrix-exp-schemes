@@ -1,7 +1,7 @@
 ---
 title: "An order-24 matrix exponential kernel from five matrix products, and dimension-optimal schemes for five and six products"
 author: "Frostbyrne — github.com/Frostbyrne/matrix-exp-schemes"
-date: "December 2026 (technical report, v1.2)"
+date: "December 2026 (technical report, v1.4)"
 ---
 
 ## Abstract
@@ -42,6 +42,7 @@ For each scheme we refine all parameters by Newton's method to 60–80 digits. W
 |---|---|---|---|---|
 | exp 24+ (sparse, recommended) | 5 | x⁰…x²⁴ | 1.1·10⁻⁵⁹ | +0.029, +0.074, +0.074 |
 | exp 35+ | 6 | x⁰…x³⁵ | 4.9·10⁻⁷⁷ | −117, −426, −1695 |
+| exp 40+ | 7 | x⁰…x⁴⁰ | 2.3·10⁻⁶⁴ | ≈ −1.4·10⁵ |
 | cos 43+ (polynomial in A²) | 6 | A⁰…A⁴³ | 6.1·10⁻⁷⁶ | ≈ −1.6·10⁵ |
 
 ## 4. Floating-point behaviour
@@ -65,7 +66,7 @@ For a large norm, scaling and squaring with an m-product kernel costs about m �
 ## 6. Limitations and open questions
 
 - We have not proved that 25+ (5 products) or 36+ (6 products) is impossible. Numerically, 300 random starts for 25+ never converged: the best scaled residual was 5.7·10⁻⁹, against about 10⁻²⁹ for 24+.
-- Order (m² − 1)+ is attained for m = 3, 4, 5, 6. Our searches for m = 7 (48+) and m = 8 (63+) did not converge within the compute spent.
+- Order (m² − 1)+ is attained for m = 3, 4, 5, 6. For m = 7 we certified a real 40+ scheme; the best published real 7-product scheme is T30, and the complex T42 is due to Jarlebring & Lorentzon. Continuation stalled there, so 48+ (m = 7) and 63+ (m = 8) are open.
 - The 35+ and cos 43+ schemes are order records. Their tail coefficients are large, and we have not stability-tuned them.
 - θ is a backward-error criterion; actual errors depend on conditioning and on rounding of the coefficients, which is why we report measurements.
 

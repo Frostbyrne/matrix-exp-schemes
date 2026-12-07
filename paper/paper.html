@@ -31,7 +31,7 @@
 products, and dimension-optimal schemes for five and six products</h1>
 <p class="author">Frostbyrne —
 github.com/Frostbyrne/matrix-exp-schemes</p>
-<p class="date">December 2026 (technical report, v1.2)</p>
+<p class="date">December 2026 (technical report, v1.4)</p>
 </header>
 <h2 id="abstract">Abstract</h2>
 <p>Scaling-and-squaring algorithms for the matrix exponential spend most
@@ -153,6 +153,13 @@ coefficients and reports max_{k≤d} |p_k/c_k − 1|:</p>
 <td>−117, −426, −1695</td>
 </tr>
 <tr>
+<td>exp 40+</td>
+<td>7</td>
+<td>x⁰…x⁴⁰</td>
+<td>2.3·10⁻⁶⁴</td>
+<td>≈ −1.4·10⁵</td>
+</tr>
+<tr>
 <td>cos 43+ (polynomial in A²)</td>
 <td>6</td>
 <td>A⁰…A⁴³</td>
@@ -225,8 +232,11 @@ questions</h2>
 <li>We have not proved that 25+ (5 products) or 36+ (6 products) is
 impossible. Numerically, 300 random starts for 25+ never converged: the
 best scaled residual was 5.7·10⁻⁹, against about 10⁻²⁹ for 24+.</li>
-<li>Order (m² − 1)+ is attained for m = 3, 4, 5, 6. Our searches for m =
-7 (48+) and m = 8 (63+) did not converge within the compute spent.</li>
+<li>Order (m² − 1)+ is attained for m = 3, 4, 5, 6. For m = 7 we
+certified a real 40+ scheme; the best published real 7-product scheme is
+T30, and the complex T42 is due to Jarlebring &amp; Lorentzon.
+Continuation stalled there, so 48+ (m = 7) and 63+ (m = 8) are
+open.</li>
 <li>The 35+ and cos 43+ schemes are order records. Their tail
 coefficients are large, and we have not stability-tuned them.</li>
 <li>θ is a backward-error criterion; actual errors depend on

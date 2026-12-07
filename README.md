@@ -43,7 +43,7 @@ The coefficients (a, b, c) are in [`cert/m5d24_sparse.json`](cert/m5d24_sparse.j
 | Jarlebring & Lorentzon, arXiv:2504.01500 (2025) | T20 (numerical; real) | T30 real / T32 complex |
 | Sastre, Ibáñez, Alonso & Defez, *WSEAS Trans. Math.* 24 (2025) 684–693 | "a degree-20 matrix polynomial using only 5 matrix multiplications" | — |
 | arXiv:2404.12789, arXiv:2512.20777, arXiv:2603.23143, arXiv:2607.28286 | ≤ 21+ | ≤ 24 |
-| **this work** | **24+** (real, certified) | **35+** (real, certified; θ = 4.21); cosine **43+** (certified; order only) |
+| **this work** | **24+** (real, certified) | **35+** (real, certified; θ = 4.21); 7 products: real **40+** (certified; order only); cosine **43+** (certified; order only) |
 
 If you know of an earlier 22+ or higher 5-product scheme, please open an issue and we will correct this page.
 
@@ -51,7 +51,7 @@ If you know of an earlier 22+ or higher 5-product scheme, please open an issue a
 
 [`cert/m6d35.json`](cert/m6d35.json) is a real 6-product scheme (degree 64) whose coefficients agree with exp's Taylor series **through x³⁵**. Its 36 matched coefficients equal the dimension m² = 36, so this is again the most the model allows. It was found by degree continuation on GitHub Actions runners and certified the same way: an exact-rational check gives agreement to 4.9·10⁻⁷⁷, and a Krawczyk existence proof covers the exact solution. The best real 6-product results we found in the literature are T30 (Jarlebring & Lorentzon 2025; their T32 needs complex coefficients) and T24 (Sastre et al. 2019). Its x³⁶–x³⁸ coefficients are off by factors of about 10²–10³, so θ = 4.2132. That gives m − log₂θ = 3.93, worse than the 5-product 24+ kernel (3.65), as the next section predicts. An earlier certified 32+ scheme is kept in [`cert/m6d32.json`](cert/m6d32.json).
 
-**Pattern.** With m products, the maximum (m² − 1)+ is attained for m = 3 (T8), 4 (15+), 5 (24+, this work) and 6 (35+, this work). Our searches for 7 and 8 products (48+, 63+) did not converge from random starts in the compute we spent; this is open.
+**Pattern.** With m products, the maximum (m² − 1)+ is attained for m = 3 (T8), 4 (15+), 5 (24+, this work) and 6 (35+, this work). For 7 products we reached and certified a real **40+** scheme ([`cert/m7d40.json`](cert/m7d40.json); exact-rational agreement 2.3·10⁻⁶⁴, Krawczyk-certified). The best published real 7-product scheme is T30 (Sastre et al. 2019); Jarlebring & Lorentzon's T42 needs complex coefficients. Its tail coefficients are about 10⁵ off, so it is an order record only. Degree continuation stalled at 40, so 48+ for m = 7 and 63+ for m = 8 remain open.
 
 ## Secondary result: matrix cosine of order 43+ from 6 products
 
