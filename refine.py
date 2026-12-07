@@ -44,6 +44,10 @@ def tcoef(k, ctx):
         return 1 / ctx.factorial(k)
     if FUNC == 'cosB':
         return (-1) ** k / ctx.factorial(2 * k)
+    if FUNC == 'sincB':
+        return (-1) ** k / ctx.factorial(2 * k + 1)
+    if FUNC.startswith('phi'):
+        return 1 / ctx.factorial(k + int(FUNC[3:]))
     raise ValueError(FUNC)
 
 

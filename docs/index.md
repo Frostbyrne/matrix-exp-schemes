@@ -49,7 +49,7 @@ The coefficients (a, b, c) are in [`cert/m5d24_sparse.json`](https://github.com/
 | Jarlebring & Lorentzon, arXiv:2504.01500 (2025) | T20 (numerical; real) | T30 real / T32 complex |
 | Sastre, Ibáñez, Alonso & Defez, *WSEAS Trans. Math.* 24 (2025) 684–693 | "a degree-20 matrix polynomial using only 5 matrix multiplications" | — |
 | arXiv:2404.12789, arXiv:2512.20777, arXiv:2603.23143, arXiv:2607.28286 | ≤ 21+ | ≤ 24 |
-| **this work** | **24+** (real, certified) | **35+** (real, certified; θ = 4.21); 7 products: real **44+** (certified; θ = 6.69), beyond the complex T42; cosine **43+** (certified; order only) |
+| **this work** | **24+** (real, certified) | **35+** (real, certified; θ = 4.21); 7 products: real **44+** (certified; θ = 6.69), beyond the complex T42; cosine **43+** (certified; order only); φ₁–φ₃ **24+** with 5 products (vs PS degree 12) |
 
 If you know of an earlier 22+ or higher 5-product scheme, please open an issue and we will correct this page.
 
@@ -62,6 +62,25 @@ If you know of an earlier 22+ or higher 5-product scheme, please open an issue a
 ## Secondary result: matrix cosine of order 43+ from 6 products
 
 [`cert/cos_m5d21.json`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/cert/cos_m5d21.json) evaluates a polynomial in B = A² using 5 more products (6 in total). Its coefficients agree with cos(A) = Σ(−1)^k B^k/(2k)! **through B²¹, i.e. through A⁴³** (the odd terms vanish identically). This is certified: an exact-rational check gives agreement to 6·10⁻⁷⁶, and a Krawczyk existence proof covers the exact solution (`python3 verify.py cert/cos_m5d21.json`). The best previously reported cosine order with 6 products is 34+ (Sastre & Ibáñez 2021, who also cite 30 from earlier work). Like the 6-product exp result, this is a record in order only. The next coefficients are off by about 10⁵, so the scheme is not useful in practice without further stability work.
+
+## Other matrix functions: φ-functions, cosine and sine
+
+The same machinery gives certified few-product kernels for the other functions numerical libraries need. As before, each is certified by an interval Krawczyk existence proof and exact-rational verification (`verify.py`).
+
+| function | products | matched through | best published with same products | θ (‖A‖₁ range) | float64 error at θ | certificate |
+|---|---|---|---|---|---|---|
+| φ₁(A) = Σ Aʲ/(j+1)! | 5 | **A²⁴** (24+) | A¹² (Paterson–Stockmeyer, e.g. Yang–Li arXiv:2101.09674) | 3.373 (PS T12: 0.417) | median 2.1u | [`cert/phi1_m5d24.json`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/cert/phi1_m5d24.json) |
+| φ₂(A) | 5 | **A²⁴** | A¹² | 3.687 (T12: 0.486) | median 5.9u | [`cert/phi2_m5d24.json`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/cert/phi2_m5d24.json) |
+| φ₃(A) | 5 | **A²⁴** | A¹² | 3.905 (T12: 0.551) | median 23u | [`cert/phi3_m5d24.json`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/cert/phi3_m5d24.json) |
+| cos(A), polynomial in B = A² | 5 | **A³¹** | A²⁴ (Seydaoğlu–Bader–Blanes–Casas, arXiv:2010.00465) | ‖B‖ ≤ 16.4 | **unstable** (10²–10³u) | [`cert/cos_m4d15.json`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/cert/cos_m4d15.json) |
+| sin(A) = A·S(A²) | 6 | **A³¹** | — | ‖B‖ ≤ 19.2 | **unstable** (10²u) | [`cert/sin_m4d15.json`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/cert/sin_m4d15.json) |
+| cos(A) | 6 | **A⁴³** | A³⁴ (Sastre–Ibáñez 2021) | — | order record only | [`cert/cos_m5d21.json`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/cert/cos_m5d21.json) |
+
+θ for these functions is a *forward* truncation threshold: the largest x with Σ_{j>d}|p_j − c_j|xʲ ≤ u·Σ|c_j|xʲ. It is not the backward-error θ used for exp.
+
+**φ-functions.** We found no published few-product scheme beyond Paterson–Stockmeyer. Dense φ codes, e.g. ExponentialUtilities.jl via Al-Mohy & Liu (arXiv:2506.01193), use Padé evaluated by Paterson–Stockmeyer, or an augmented-matrix exponential. With 5 products the new kernels reach a θ about 7–8× larger than the degree-12 Taylor polynomial, which is about 3 fewer scaling/recovery steps. The measured float64 errors on random and non-normal 8×8 matrices are in [`results/phi_bench.txt`](results/phi_bench.txt). The φ₃ kernel was stability-tuned along its solution fibre, which reduced its error from about 100u to about 20u.
+
+**Cosine and sine.** Dimension-optimal schemes in B = A² exist and are certified. Every parametrisation we sampled, however, suffers large cancellation at the nominal range: 10²–10³u, while Horner evaluation of the same truncation gives about 1u ([`cos_bench.py`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/cos_bench.py), [`stab_rank.py`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/stab_rank.py)). They are therefore order records, not recommended kernels. Stable versions are open.
 
 ## Why five products is the sweet spot
 

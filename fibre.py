@@ -6,6 +6,8 @@ usage: fibre.py sols.json theta out.json [steps]
 """
 import sys, json, math
 import numpy as np
+import os
+TOL = float(os.environ.get("FIBRE_TOL", "1e-12"))
 from search2 import Scheme, target, lm
 from stabopt import majorant_proxy
 
@@ -37,10 +39,10 @@ def run(S, th, t, w, rows, x, steps=3000):
         # retract
         for _ in range(20):
             rc, Jc = F(cand)
-            if np.linalg.norm(rc) < 1e-13: break
+            if np.linalg.norm(rc) < 0.1 * TOL: break
             cand = cand - np.linalg.lstsq(Jc, rc, rcond=None)[0]
         rc, _ = F(cand)
-        if np.linalg.norm(rc) < 1e-12 and phi(cand) < cur:
+        if np.linalg.norm(rc) < TOL and phi(cand) < cur:
             th, cur = cand, phi(cand); lr = min(lr * 1.5, 0.2)
         else:
             lr *= 0.5
@@ -56,7 +58,7 @@ if __name__ == '__main__':
     res = []
     for i, sol in enumerate(D['sols']):
         if sol.get('theta', 0) < theta * 0.95: continue
-        s = sol['s']; t, w = target(m, d, s); rows = np.arange(d + 1)
+        s = sol['s']; t, w = target(m, d, s, D.get('func', 'exp')); rows = np.arange(d + 1)
         x = theta / s
         th = np.array(sol['params'])
         p0 = majorant_proxy(S, th, x) / math.exp(theta)

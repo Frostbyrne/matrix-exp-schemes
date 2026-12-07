@@ -17,6 +17,6 @@ identifiers:
     value: "10.5281/zenodo.24944005"
     description: "Version 1.6.0"
 license: MIT
-version: "1.7.0"
+version: "1.8.0"
 date-released: "2026-12-07"
 keywords: [matrix exponential, Taylor approximation, matrix polynomial evaluation, scaling and squaring, Paterson-Stockmeyer]

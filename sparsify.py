@@ -104,7 +104,7 @@ if __name__ == '__main__':
     m, d = D['m'], D['d']; s = float(D['s'])
     S = Scheme(m)
     th = np.array([float(v) for v in D['params']])
-    t, w = target(m, d, s); rows = np.arange(d + 1)
+    t, w = target(m, d, s, D.get('func', 'exp')); rows = np.arange(d + 1)
     x = a.theta / s
     E = math.exp(a.theta)
     zeros = set(i for i in range(S.npar) if th[i] == 0.0)

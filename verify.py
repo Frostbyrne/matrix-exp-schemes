@@ -48,11 +48,20 @@ def verify(path):
     assert len(c) == len(B), "parameter count mismatch"
     out = [sum(c[j] * B[j][i] for j in range(len(B))) for i in range(N)]
     func = D.get('func', 'exp')
-    coef = (lambda k: Fraction(1, factorial(k))) if func == 'exp' else (lambda k: Fraction((-1) ** k, factorial(2 * k)))
+    if func == 'exp':
+        coef = lambda k: Fraction(1, factorial(k))
+    elif func == 'cosB':
+        coef = lambda k: Fraction((-1) ** k, factorial(2 * k))
+    elif func == 'sincB':
+        coef = lambda k: Fraction((-1) ** k, factorial(2 * k + 1))
+    elif func.startswith('phi'):
+        kk = int(func[3:]); coef = lambda k: Fraction(1, factorial(k + kk))
+    else:
+        raise ValueError(func)
     errs = [abs(out[k] / coef(k) - 1) for k in range(d + 1)]
     worst = max(errs)
     tail = [float(out[k] / coef(k) - 1) for k in range(d + 1, min(d + 4, N))]
-    extra = " (in B = A^2; +1 product for B, so " + str(products + 1) + " in total)" if func != "exp" else ""
+    extra = " (in B = A^2; +1 product for B, so " + str(products + 1) + " in total)" if func == "cosB" else (" (in B = A^2; sin(A) = A*S(B): +2 products, so " + str(products + 2) + " in total)" if func == "sincB" else "")
     print(f"{path} [{func}]: {products} matrix products{extra}, degree {N - 1}; "
           f"max_(k<={d}) |p_k / c_k - 1| = {float(worst):.3e}; next rel. coeff errors {['%.4f' % t for t in tail]}")
     return products, worst

@@ -100,6 +100,9 @@ def logcoeff(k, func):
         return 1, -lg(2 * k + 1)
     if func == 'sincB':  # sin(A)/A = sum (-1)^k B^k/(2k+1)!
         return (-1) ** k, -lg(2 * k + 2)
+    if func.startswith('phi'):  # phi_k(x) = sum x^j/(j+k)!
+        kk = int(func[3:])
+        return 1, -lg(k + kk + 1)
     raise ValueError(func)
 
 
