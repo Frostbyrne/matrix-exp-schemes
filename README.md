@@ -33,6 +33,10 @@ The 43 real coefficients (a, b, c) are in [`cert/m5d24_best.json`](cert/m5d24_be
 3. **Backward-error threshold.** `theta.py` computes θ in the Al-Mohy–Higham sense: the largest x with Σ_k |h_k| x^k ≤ u·x, where h(x) = log(e^{−x}P(x)), using 200 terms at 60 digits. The same code reproduces PyTorch's θ18 = 1.090863719… to all printed digits.
 4. **Floating-point benchmark.** `bench.py` uses 60 matrices (10×10: dense Gaussian, non-normal upper triangular, shifted) with 1-norms log-uniform in [0.5, 500]. The reference is mpmath `expm` at 50 digits. It compares the new kernel, PyTorch's T18 (coefficients copied from `aten/src/ATen/native/LinearAlgebra.cpp`) and SciPy's Padé-13 `expm`.
 
+## Secondary result: 32+ from 6 products (real coefficients)
+
+[`cert/m6d32.json`](cert/m6d32.json) is a real 6-product scheme (degree 64) whose coefficients agree with exp's Taylor series **through x³²**. This is certified the same way: an exact-rational check gives agreement to 1.2·10⁻⁷⁶, and a Krawczyk existence proof covers the exact solution. The best real 6-product result we found in the literature is the exact T30 of Jarlebring & Lorentzon (2025); their T32 needs complex coefficients. This is a record in *order* only. Its x³³ and x³⁴ coefficients are off by factors of about 10⁴, so θ = 3.09 and it is **not** useful in practice. As the next section explains, 6-product kernels cannot beat the 5-product 24+ kernel in cost.
+
 ## Why five products is the sweet spot
 
 For a large-norm matrix, scaling and squaring with an m-product kernel of threshold θ costs about `m − log₂θ + log₂‖A‖` products. The kernel-dependent part is `m − log₂θ`; lower is better:
