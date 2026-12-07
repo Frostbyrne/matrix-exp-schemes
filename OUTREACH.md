@@ -6,7 +6,8 @@
 | 2026-12-07 | https://frostbyrne.github.io/matrix-exp-schemes/ | Pages write-up (claim, evidence, limitations) | done |
 | 2026-12-07 | https://github.com/Frostbyrne/matrix-exp-schemes/releases/tag/v1.0 | tagged release v1.0 | done |
 | 2026-12-07 | https://github.com/matrixfunctions/GraphMatFun.jl/issues/91 | reference-graph report to the computational-graphs-for-matrix-functions project (Jarlebring group) | filed |
-| pending | https://github.com/pytorch/pytorch/issues/new | feature proposal: replace `compute_T18` with the 24+ kernel (draft: `outreach/pytorch_issue.md`) | waiting for runner timing benchmark, then file |
+| 2026-12-07 | https://github.com/pytorch/pytorch/issues/208398 | feature proposal: replace `compute_T18` with the sparse 24+ kernel (body: `outreach/pytorch_issue.md`) | filed |
+| 2026-12-07 | https://github.com/Frostbyrne/matrix-exp-schemes/releases/tag/v1.1 | release v1.1 (sparse kernel, 4.2u median error) | done |
 
 ## Drafts that need the user (not filed by the agent)
 
