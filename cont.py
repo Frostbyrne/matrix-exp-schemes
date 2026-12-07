@@ -19,6 +19,7 @@ ap.add_argument('--seed', type=int, default=1)
 ap.add_argument('--iters', type=int, default=4000)
 ap.add_argument('--mode', default='plus')
 ap.add_argument('--out', required=True)
+ap.add_argument('--ftol', type=float, default=1e-18)
 a = ap.parse_args()
 S = Scheme(a.m)
 rng = np.random.default_rng(a.seed)
@@ -36,10 +37,10 @@ for tr in range(a.trials):
         # rescale parameters when s changes: scheme in y=x/s. Re-scaling x->x*s_old/s_new is
         # equivalent to scaling B1 by r; approximate by keeping params (LM fixes it).
         th1, f = lm(S, th.copy(), t, w, rows, iters=a.iters)
-        if f > 1e-24:
+        if f > a.ftol:
             # retry with perturbation
             th1, f = lm(S, th + 1e-3 * rng.normal(size=S.npar), t, w, rows, iters=a.iters)
-        if f > 1e-24:
+        if f > a.ftol:
             break
         reached = (d, s, th1.copy(), f)
         th = th1
