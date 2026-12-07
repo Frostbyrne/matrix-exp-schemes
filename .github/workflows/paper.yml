@@ -8,7 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: install LaTeX (Ubuntu packages)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends texlive-latex-base texlive-latex-recommended
       - name: build
         run: cd paper/tex && pdflatex -interaction=nonstopmode main.tex && pdflatex -interaction=nonstopmode main.tex
       - name: arXiv source bundle + supplementary data
