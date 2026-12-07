@@ -1,0 +1,5 @@
+n=   64: T18       1.9 ms (8.75 products)  24+       2.0 ms (7.75 products)  speedup 0.929  [max rel diff 1.0e-14]
+n=  128: T18      11.7 ms (9.08 products)  24+      11.1 ms (7.67 products)  speedup 1.059  [max rel diff 3.0e-14]
+n=  256: T18      97.8 ms (8.08 products)  24+      85.6 ms (7.08 products)  speedup 1.143  [max rel diff 2.0e-14]
+n=  512: T18     724.1 ms (9.17 products)  24+     620.4 ms (7.83 products)  speedup 1.167  [max rel diff 3.6e-14]
+n= 1024: T18    4672.9 ms (8.92 products)  24+    4106.6 ms (7.67 products)  speedup 1.138  [max rel diff 9.2e-14]

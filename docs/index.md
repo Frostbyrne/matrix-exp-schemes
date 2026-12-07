@@ -85,7 +85,11 @@ A kernel with m products can match at most about m² − 1 Taylor coefficients, 
 - **Stability tuning.** The solutions form 18-dimensional fibres: many parameter sets give the *same* polynomial. [`fibre.py`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/fibre.py) descends a rounding-error majorant along the fibre, using projected gradient steps followed by a Gauss–Newton retraction. This reduces the error proxy of the best solution from 156 to 18; for comparison, T18 scores 20 at the same norm.
 - **Sparsification.** [`sparsify.py`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/sparsify.py) then greedily forces coefficients to exactly zero inside the fibre, by homotopy, keeping the change that lowers the proxy most. This zeroed 10 of 43 coefficients and lowered the proxy further, to 11.7. Fewer terms mean less memory traffic in the linear combinations, and the measured error dropped from 6.6u to 4.2u.
 
-## PyTorch prototype timing
+## Timing
+
+**Same-implementation comparison (quiet runner).** [`fair_bench.py`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/fair_bench.py) implements T18 and the 24+ kernel in *identical* NumPy code and times them on a GitHub Actions runner (AMD EPYC 9V74, 4 vCPU). Speedups of 24+ over T18, single-threaded: 0.93 (n = 64), 1.06 (128), 1.14 (256), **1.17 (512)**, 1.14 (1024). Multi-threaded: 1.07, 1.10, 1.08, 1.08 for n = 256…2048. Raw output: [`results/`](results/).
+
+### PyTorch prototype timing
 
 [`torch_cputime.py`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/torch_cputime.py) measures single-thread CPU time (minimum of 7 runs) for batches with ‖A‖₁ ∈ [2, 100]. It compares the pure-Python prototype `new_matrix_exp` (sparse kernel) with the native `torch.linalg.matrix_exp`. In float32 the prototype is **1.34–1.45× faster** for n = 64–512. In float64 the two are at parity (0.96–1.02×), because the prototype's Python-level linear combinations offset the 12% saving in matrix products; a native implementation would avoid that. Raw output: [`torch_cputime_sparse.txt`](torch_cputime_sparse.txt).
 
@@ -107,4 +111,4 @@ python3 verify.py cert/m5d24_best.json                    # exact check, ~1 s
 
 ## Citation
 
-See [`CITATION.cff`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/CITATION.cff). License: MIT.
+Technical note (PDF): [`paper/paper.pdf`](paper/paper.pdf). See [`CITATION.cff`](https://github.com/Frostbyrne/matrix-exp-schemes/blob/master/CITATION.cff). License: MIT.
